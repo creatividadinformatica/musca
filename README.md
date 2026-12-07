@@ -28,23 +28,24 @@ public_html/musca/
   index.html            Musca (cerebro, mosca, sabotaje, entrenamiento)
   objetivo/index.php    Sitio objetivo: falla de verdad según la sesión
   api/sabotaje.php      Cambia el estado del objetivo
+  api/vigilante.php     Monitor por cron (solo línea de comandos)
   api/_lib.php          Funciones compartidas
 private/musca/
-  config.ejemplo.php    Copiar como config.php
-  vigilante.php         Monitor por cron (solo línea de comandos)
+  config.ejemplo.php    Copiar como config.php en el servidor
 ```
 
-## Instalación en Hestia
+## Publicación
 
-1. Copia `public_html/musca/` a `/home/USUARIO/web/lab.creatividadinformatica.cl/public_html/musca/`.
-2. Copia `private/musca/` a `/home/USUARIO/web/lab.creatividadinformatica.cl/private/musca/`.
-3. En esa carpeta privada, copia `config.ejemplo.php` como `config.php` y completa la clave del modo en vivo, el correo y, si quieres, WhatsApp.
-4. Verifica que el usuario web pueda escribir en `private/musca/datos/` (se crea sola).
-5. En Hestia, **Cron Jobs → Add Cron Job**, cada minuto:
-   `php /home/USUARIO/web/lab.creatividadinformatica.cl/private/musca/vigilante.php`
-6. Abre `https://lab.creatividadinformatica.cl/musca/`. Arriba debe decir "Tu copia · En vivo"; si dice "Simulación", el sitio objetivo no está respondiendo.
+Musca se publica igual que los demás experimentos: una copia de `public_html/musca/` vive en el repositorio [lab](https://github.com/creatividadinformatica/lab) como `public/musca/`, y el servidor la despliega sola con `deploy.sh` al llegar a `main`.
 
-Requisitos: PHP 8.1 o superior con cURL.
+Configuración única en Hestia (usuario `creatividad`):
+
+1. Crea `/home/creatividad/web/lab.creatividadinformatica.cl/private/musca/config.php` a partir de `config.ejemplo.php` y completa la clave del modo en vivo, el correo y, si quieres, WhatsApp. Sin este archivo Musca funciona igual, pero el modo en vivo queda bloqueado y el vigilante no corre.
+2. En **Cron Jobs**, agrega uno cada minuto:
+   `php /home/creatividad/web/lab.creatividadinformatica.cl/public_html/musca/api/vigilante.php`
+3. Abre `https://lab.creatividadinformatica.cl/musca/`. Arriba debe decir "Tu copia · En vivo"; si dice "Simulación", el sitio objetivo no está respondiendo.
+
+Los datos (estados de cada sesión, límites y memoria del vigilante) se guardan en `private/musca/datos/`, fuera de la parte pública. Requisitos: PHP 8.1 o superior con cURL.
 
 ### WhatsApp
 

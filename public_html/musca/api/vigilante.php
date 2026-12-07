@@ -2,7 +2,9 @@
 /**
  * Vigilante de Musca: revisa los sitios configurados aunque nadie tenga la página abierta,
  * y avisa por correo o WhatsApp cuando una falla se sostiene en el tiempo.
- * Cron en Hestia (cada minuto):  php /home/USUARIO/web/lab.creatividadinformatica.cl/private/musca/vigilante.php
+ * Solo corre por línea de comandos. Cron en Hestia (cada minuto):
+ *   php /home/creatividad/web/lab.creatividadinformatica.cl/public_html/musca/api/vigilante.php
+ * Lee la configuración de private/musca/config.php, igual que el resto de Musca.
  */
 declare(strict_types=1);
 
@@ -10,14 +12,13 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
-if (!is_file(__DIR__ . '/config.php')) {
-    fwrite(STDERR, "Falta config.php (copia config.ejemplo.php).\n");
+require __DIR__ . '/_lib.php';
+$cfg = musca_cfg();
+if (empty($cfg['vigilar'])) {
+    fwrite(STDERR, "Sin sitios para vigilar: completa private/musca/config.php.\n");
     exit(1);
 }
-$cfg = require __DIR__ . '/config.php';
-$datos = $cfg['datos'] ?? __DIR__ . '/datos';
-@mkdir($datos, 0750, true);
-$memoriaArchivo = $datos . '/vigilante.json';
+$memoriaArchivo = $cfg['datos'] . '/vigilante.json';
 
 /** Un chequeo: estado HTTP, latencia, contenido esperado y días de certificado. */
 function chequear(array $sitio, array $cfg): array
