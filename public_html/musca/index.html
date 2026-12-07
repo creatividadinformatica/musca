@@ -103,7 +103,9 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .src{display:inline-flex;gap:6px;align-items:center;margin:14px 0 0 8px;font-size:13px;color:var(--ink2)}
 .src a{color:var(--ink2);padding:6px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none}
 .src a.on{color:var(--ink);border-color:var(--cy)}
-.clave{margin-top:12px}
+.clave{margin:0 0 14px;padding:12px;border-radius:12px;border:1px solid var(--cy);background:rgba(34,199,240,.06)}
+.clave label{display:block;font-size:14px;margin-bottom:8px}
+.clave.need{border-color:var(--red);background:rgba(255,61,90,.08)}
 .clave input{width:100%;font:16px "Sora",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#060a14;color:var(--ink)}
 .skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sk 1.2s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
@@ -171,6 +173,9 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .sab .btn span{display:none}
 .sab .btn b{font-size:14px}
 .sab .soft{border-style:dashed}
+.sab .clave{flex:none;width:200px;margin:0;padding:0;border:0;background:none}
+.sab .clave label{display:none}
+.sab .clave input{height:100%;border-radius:999px;padding:10px 14px}
 .fix{margin:0;position:sticky;right:0;flex:none;border-radius:999px 0 0 999px!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important;box-shadow:-18px 0 16px -6px rgba(9,13,25,.98)}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
@@ -197,7 +202,8 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
   <section class="gA">
     <div class="panel sab">
       <h2>Sabotaje</h2>
-      <p class="hint">Rompe el sitio de prueba. Solo afecta a tu copia.</p>
+      <p class="hint" id="sabHint">Rompe el sitio de prueba. Solo afecta a tu copia.</p>
+      <div class="clave" id="claveBox" hidden><label for="clave">Clave del modo en vivo</label><input type="password" id="clave" placeholder="Escribe la clave" autocomplete="off"></div>
       <div class="btns" id="real">
         <button class="btn" data-m="down"><b>Botar el sitio</b><span>El servidor deja de responder</span></button>
         <button class="btn" data-m="e500"><b>Error 500</b><span>La aplicación falla</span></button>
@@ -211,7 +217,6 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
         <button class="btn soft" data-t="slow"><b>Pico de lentitud</b><span>3 segundos lentos y vuelve</span></button>
       </div>
       <button class="btn fix" id="fix"><b>Restaurar el sitio</b></button>
-      <div class="clave" id="claveBox" hidden><input type="password" id="clave" placeholder="Clave del modo en vivo" autocomplete="off"></div>
     </div>
 
     <div class="panel brainP">
@@ -288,6 +293,7 @@ const S={lastTruth:true,mode:'ok',truth:false,until:0,sim:0,speed:1,lat:140,hist
 function senses(){const m=S.mode;return{gus:m==='down'||m==='e500'?1:0,tmp:m==='slow'?1:0,vis:m==='cert'?1:0,olf:m==='deface'?1:0,dark:m==='down'?1:0}}
 const API={on:false,sid:'',vivo:false,clave:'',status:200};
 function setMode(m,truth,dur){
+  if(API.vivo&&!API.clave){const b=$('#claveBox');b.classList.add('need');$('#clave').focus();log('a','Escribe la clave del modo en vivo para sabotear.');return}
   if(m!=='ok')S.lastTruth=!!truth;
   if(API.on){remote(m,truth,dur);return}
   S.until=dur?S.sim+dur:0;observe(m);probe();
@@ -597,7 +603,8 @@ async function init(){
     $(vivo?'#lnkVivo':'#lnkCopia').classList.add('on');
     addEventListener('hashchange',()=>location.reload());
     if(vivo){$('#claveBox').hidden=false;try{API.clave=sessionStorage.getItem('musca-clave')||''}catch(e){}$('#clave').value=API.clave;
-      $('#clave').oninput=e=>{API.clave=e.target.value;try{sessionStorage.setItem('musca-clave',API.clave)}catch(er){}}}
+      $('#sabHint').textContent='Sitio compartido: todos ven lo mismo. Solo se sabotea con clave.';
+      $('#clave').oninput=e=>{API.clave=e.target.value;$('#claveBox').classList.remove('need');try{sessionStorage.setItem('musca-clave',API.clave)}catch(er){}}}
     $('#auto span').textContent='Sabotajes al azar sobre el sitio real';
     document.querySelector('.site .hint').textContent=vivo?'El sitio compartido: todos ven lo mismo.':'Tu copia del sitio real. Musca la prueba cada segundo.';
     $('#note').textContent='Simulación inspirada en el conectoma de Drosophila melanogaster (FlyWire, CC-BY 4.0), simplificada para correr en tu navegador. Las fallas son reales: el sitio de la derecha responde de verdad con errores, lentitud o una portada cambiada.';
