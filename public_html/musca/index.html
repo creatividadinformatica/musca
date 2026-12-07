@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Musca · Lab Creatividad Informática</title>
+<meta name="description" content="Una mosca con cerebro de conectoma vigila un sitio web, siente los sabotajes, da la alarma y aprende con premios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap">
+<style>
+/* VOICE occasion: un experimento del Lab, futurista y frío, de noche
+   IDEA la consola de un laboratorio de neurociencia que observa a un espécimen vivo
+   PICTURE el cerebro de la mosca disparando en vivo, flanqueado por el panel de sabotaje y la mosca holográfica
+   COLOUR fondo casi negro azulado, tinta hielo, azul eléctrico y cian; rojo solo para alarma, lima solo para premio
+   TYPE Sora (marca) + DM Mono para lecturas
+   LAYOUT laptop: sabotaje | cerebro | mosca, debajo sitio, entrenamiento y registro; teléfono: cerebro, mosca, sabotaje */
+:root{color-scheme:dark;--bg:#04060c;--panel:#0a0f1c;--panel2:#0d1426;--line:rgba(140,170,255,.15);--ink:#e8eefc;--ink2:#9aa8c8;--blue:#3b6bff;--cy:#22c7f0;--lime:#c6ff4d;--red:#ff3d5a;--vio:#8b7bff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 "Sora",system-ui,sans-serif;font-weight:300;overflow-x:clip;margin:0}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 0%,rgba(59,107,255,.14),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);z-index:0}
+.mono{font-family:"DM Mono",ui-monospace,monospace}
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding-block:clamp(20px,3vw,40px) 120px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 32px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:14px;margin-bottom:14px}
+.brand svg{width:22px;height:22px}
+h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0}
+.lead{color:var(--ink2);max-width:56ch;margin:10px 0 0;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,auto);gap:10px 28px}
+.stat b{display:block;font-family:"DM Mono",monospace;font-weight:500;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;white-space:nowrap}
+.stat span{color:var(--ink2);font-size:13px}
+.status{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;margin-top:14px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.status.alarma i{background:var(--red);box-shadow:0 0 14px var(--red)}
+.status.comiendo i{background:var(--lime);box-shadow:0 0 14px var(--lime)}
+.status.inquieta i{background:var(--blue);box-shadow:0 0 14px var(--blue)}
+.gA{display:grid;gap:14px;grid-template-columns:290px minmax(0,1fr) 360px;grid-template-areas:"sab brain fly"}
+.gB{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"site train log"}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:18px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
+.hint{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.sab{grid-area:sab}.brainP{grid-area:brain;padding:0;overflow:hidden;display:flex;flex-direction:column}.flyP{grid-area:fly}.site{grid-area:site}.train{grid-area:train}.logP{grid-area:log}
+.btns{display:grid;gap:8px}
+.btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.btn b{display:block;font-weight:500;font-size:15px}
+.btn span{color:var(--ink2);font-size:13px}
+.btn:hover{border-color:rgba(255,61,90,.6);background:rgba(255,61,90,.07)}
+.btn.soft:hover{border-color:rgba(59,107,255,.7);background:rgba(59,107,255,.08)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.on{border-color:var(--red);background:rgba(255,61,90,.12)}
+.sub{color:var(--ink2);font-size:13px;margin:16px 0 8px}
+.fix{margin-top:12px;text-align:center;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fix b{font-size:15px}
+.fix:hover{background:#fff;border-color:#fff}
+.stageHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 0}
+.fig{position:relative;flex:1;min-height:400px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.senses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.sense{padding:12px 14px;border-right:1px solid var(--line)}
+.sense:last-child{border-right:0}
+.sense small{display:block;color:var(--ink2);font-size:13px}
+.sense b{display:block;font-family:"DM Mono",monospace;font-weight:400;font-size:14px;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--cy);transition:width .25s,background .25s}
+.flyWrap{--fc:var(--cy);position:relative;aspect-ratio:1;max-width:340px;margin:0 auto}
+.flyWrap[data-b=alarma]{--fc:var(--red)}.flyWrap[data-b=comiendo]{--fc:var(--lime)}.flyWrap[data-b=inquieta]{--fc:#6f9bff}
+.flyWrap svg{width:100%;height:100%;display:block}
+.radar circle,.radar line{fill:none;stroke:var(--line)}
+.sweep{transform-origin:200px 200px;animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fly .b{fill:color-mix(in srgb,var(--fc) 10%,transparent);stroke:var(--fc);stroke-width:1.6;transition:stroke .3s,fill .3s}
+.fly .l{fill:none;stroke:var(--fc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fly .w{fill:color-mix(in srgb,var(--fc) 7%,transparent);stroke:color-mix(in srgb,var(--fc) 70%,transparent);stroke-width:1.2}
+.fly .v{fill:none;stroke:color-mix(in srgb,var(--fc) 40%,transparent);stroke-width:.9}
+.fly .dot{fill:var(--fc)}
+.flyWrap::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--fc) 22%,transparent),transparent);pointer-events:none;z-index:-1}
+.beh{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:6px 0 2px}
+.behS{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.drive{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.06)}
+.drive i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--cy))}
+.drive.hot i{background:linear-gradient(90deg,#ff7a3d,var(--red))}
+.drive em{position:absolute;left:66.6%;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.driveL{display:flex;justify-content:space-between;color:var(--ink2);font-size:13px;margin-top:6px}
+.browser{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#060a14}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.bar .dots{display:flex;gap:5px}.bar .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+.url{flex:1;background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url.bad{color:var(--red)}
+.code{font-family:"DM Mono",monospace;padding:2px 7px;border-radius:6px;background:rgba(34,199,240,.12);color:var(--cy)}
+.code.bad{background:rgba(255,61,90,.14);color:var(--red)}
+.page{height:170px;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.page h3{margin:0;font-weight:500;font-size:20px;letter-spacing:-.02em}
+.page p{margin:0;color:var(--ink2);font-size:14px}
+.page .row{display:flex;gap:8px}.page .row i{flex:1;height:34px;border-radius:8px;background:rgba(59,107,255,.14)}
+.page.err{background:repeating-linear-gradient(135deg,rgba(255,61,90,.06) 0 10px,transparent 10px 20px)}
+.page.err h3{color:var(--red)}
+.page.def h3{font-family:"DM Mono",monospace;color:var(--lime)}
+.page.live{padding:0;position:relative;height:230px;display:block}
+.page.live iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.page.live[data-cert=true]::after{content:"La conexión no es privada · certificado vencido";position:absolute;left:0;right:0;top:0;padding:8px 12px;background:var(--red);color:#fff;font-size:13px}
+.src{display:inline-flex;gap:6px;align-items:center;margin:14px 0 0 8px;font-size:13px;color:var(--ink2)}
+.src a{color:var(--ink2);padding:6px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none}
+.src a.on{color:var(--ink);border-color:var(--cy)}
+.clave{margin-top:12px}
+.clave input{width:100%;font:16px "Sora",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#060a14;color:var(--ink)}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.spark{display:flex;align-items:flex-end;gap:2px;height:46px;padding:8px 10px;border-top:1px solid var(--line)}
+.spark i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:var(--cy);opacity:.7}
+.spark i.bad{background:var(--red);opacity:1}
+.sfoot{display:flex;justify-content:space-between;padding:0 10px 10px;color:var(--ink2);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;margin-bottom:12px}
+.chip{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px;font-family:"DM Mono",monospace}
+.chip.ok{background:rgba(198,255,77,.14);color:var(--lime)}
+.chip.no{background:rgba(255,61,90,.15);color:var(--red)}
+.chip.empty{border:1px dashed var(--line)}
+.tfig{position:relative;height:110px;margin-bottom:12px}
+.tfig svg{position:absolute;inset:0;width:100%;height:100%}
+.tfig text{font:13px "DM Mono",monospace;fill:var(--ink2)}
+.gains{display:grid;gap:7px}
+.gain{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.gain .meter{height:6px}.gain .meter i{background:var(--vio)}
+.gain b{font-family:"DM Mono",monospace;font-weight:400;color:var(--ink);text-align:right}
+.auto{margin-top:14px;text-align:center}
+.auto:hover{border-color:var(--lime);background:rgba(198,255,77,.07)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14px}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid rgba(140,170,255,.07)}
+.log time{font-family:"DM Mono",monospace;color:var(--ink2);font-size:13px}
+.log .a{color:var(--red)}.log .r{color:var(--lime)}.log .s{color:#ffb38a}
+.note{color:var(--ink2);font-size:13px;margin:26px 0 0;max-width:90ch}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:20;width:min(560px,calc(100% - 32px));background:#140812;border:1px solid var(--red);border-radius:16px;padding:16px 18px;box-shadow:0 0 0 1px rgba(255,61,90,.2),0 20px 60px -20px rgba(255,61,90,.5);transition:transform .45s cubic-bezier(.2,.7,.1,1),visibility .45s}
+.toast{visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast h4{margin:0 0 2px;font-weight:500;font-size:17px;color:#ffd4db}
+.toast p{margin:0 0 12px;color:var(--ink2);font-size:14px}
+.tb{display:flex;flex-wrap:wrap;gap:8px}
+.tb button{flex:1 1 180px;border-radius:10px;padding:10px 12px;font:500 15px "Sora",sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.tb .yes{background:var(--lime);color:#0b1200;border-color:var(--lime)}
+.tb button:disabled{opacity:.5}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:1180px){.gA{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brain brain" "sab fly"}.gB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"site train" "log log"}}
+@media(max-width:760px){
+.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.top{margin-bottom:14px;gap:14px}
+.lead{font-size:15px}
+.status{margin-top:10px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.stat b{font-size:22px}
+.gA,.gB{grid-template-columns:minmax(0,1fr);grid-template-areas:"brain" "fly"}
+.gB{grid-template-areas:"site" "train" "log"}
+.stageHead{padding:14px 14px 0}
+.stageHead .hint{font-size:13px}
+.fig{min-height:250px}
+.senses{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sense{padding:10px 12px}
+.sense b{font-size:13px;margin-bottom:6px}
+.sense:nth-child(2){border-right:0}
+.sense:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.flyP{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:14px;align-items:center;padding:14px}
+.flyP h2{grid-column:1/-1;margin-bottom:6px}
+.flyWrap{grid-row:2/6;max-width:118px;width:118px}
+.beh{margin:0;font-size:18px}
+.behS{margin:0 0 10px;font-size:13px}
+.sab{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-radius:18px 18px 0 0;border-bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(9,13,25,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -20px 40px -20px rgba(0,0,0,.8)}
+.sab::-webkit-scrollbar{display:none}
+.sab h2,.sab .hint,.sab .sub{display:none}
+.sab .btns{display:flex;gap:8px;flex:none}
+.sab .btn{width:auto;flex:none;white-space:nowrap;padding:11px 15px;border-radius:999px}
+.sab .btn span{display:none}
+.sab .btn b{font-size:14px}
+.sab .soft{border-style:dashed}
+.fix{margin:0;position:sticky;right:0;flex:none;border-radius:999px 0 0 999px!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important;box-shadow:-18px 0 16px -6px rgba(9,13,25,.98)}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.sweep,.skel{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/></svg>Lab · Creatividad Informática</div>
+      <h1>Musca</h1>
+      <p class="lead">Una mosca con cerebro de conectoma vigila un sitio web. Sabotéalo, mira cómo lo siente su cerebro y enséñale, con azúcar, qué es una caída de verdad.</p>
+      <div class="status" id="status"><i></i><span id="statusT">Sitio sano · Musca en calma</span></div><span class="src" id="src">Simulación</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stAcc">—</b><span>Aciertos</span></div>
+      <div class="stat"><b id="stT">1,00</b><span>Umbral de alarma</span></div>
+      <div class="stat"><b id="stDet">—</b><span>Última detección</span></div>
+    </div>
+  </header>
+
+  <section class="gA">
+    <div class="panel sab">
+      <h2>Sabotaje</h2>
+      <p class="hint">Rompe el sitio de prueba. Solo afecta a tu copia.</p>
+      <div class="btns" id="real">
+        <button class="btn" data-m="down"><b>Botar el sitio</b><span>El servidor deja de responder</span></button>
+        <button class="btn" data-m="e500"><b>Error 500</b><span>La aplicación falla</span></button>
+        <button class="btn" data-m="slow"><b>Ponerlo lento</b><span>Responde en más de 3 segundos</span></button>
+        <button class="btn" data-m="cert"><b>Vencer el certificado</b><span>HTTPS deja de ser válido</span></button>
+        <button class="btn" data-m="deface"><b>Alterar la portada</b><span>Alguien cambió el contenido</span></button>
+      </div>
+      <p class="sub">Falsas alarmas (se recuperan solas)</p>
+      <div class="btns" id="blips">
+        <button class="btn soft" data-t="e500"><b>Tropiezo de 2 s</b><span>Un error 500 aislado</span></button>
+        <button class="btn soft" data-t="slow"><b>Pico de lentitud</b><span>3 segundos lentos y vuelve</span></button>
+      </div>
+      <button class="btn fix" id="fix"><b>Restaurar el sitio</b></button>
+      <div class="clave" id="claveBox" hidden><input type="password" id="clave" placeholder="Clave del modo en vivo" autocomplete="off"></div>
+    </div>
+
+    <div class="panel brainP">
+      <div class="stageHead">
+        <div><h2>Su cerebro, en vivo</h2><p class="hint" style="margin:0">Cada punto es una neurona. Los cubos son señales viajando.</p></div>
+      </div>
+      <div class="fig" id="brainFig"><canvas id="brain" aria-label="Actividad del cerebro de la mosca"></canvas></div>
+      <div class="senses">
+        <div class="sense"><small>Gusto · estado HTTP</small><b id="sGus">200 · dulce</b><div class="meter"><i id="mGus"></i></div></div>
+        <div class="sense"><small>Calor · latencia</small><b id="sTmp">140 ms</b><div class="meter"><i id="mTmp"></i></div></div>
+        <div class="sense"><small>Visión · certificado</small><b id="sVis">válido · 61 días</b><div class="meter"><i id="mVis"></i></div></div>
+        <div class="sense"><small>Olfato · contenido</small><b id="sOlf">firma intacta</b><div class="meter"><i id="mOlf"></i></div></div>
+      </div>
+    </div>
+
+    <div class="panel flyP">
+      <h2>El espécimen</h2>
+      <div class="flyWrap" id="flyWrap" data-b="calma"><svg viewBox="0 0 400 400" id="flySvg" role="img" aria-label="La mosca vista desde arriba"></svg></div>
+      <p class="beh" id="beh">En calma</p>
+      <p class="behS" id="behS">Se limpia las antenas. El sitio sabe dulce.</p>
+      <div class="drive" id="drive"><i id="driveI"></i><em></em></div>
+      <div class="driveL"><span>Impulso de alarma</span><span id="driveT">umbral 1,00</span></div>
+    </div>
+  </section>
+
+  <section class="gB">
+    <div class="panel site">
+      <h2>Sitio vigilado</h2>
+      <p class="hint">Musca lo prueba una vez por segundo.</p>
+      <div class="browser">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url">https://demo.creatividadinformatica.cl</span><span class="code" id="code">200</span></div>
+        <div class="page" id="page"></div>
+        <div class="spark" id="spark"></div>
+        <div class="sfoot"><span>Latencia, últimos 48 chequeos</span><span id="latT" class="mono">140 ms</span></div>
+      </div>
+    </div>
+
+    <div class="panel train">
+      <h2>Entrenamiento</h2>
+      <p class="hint">Cada alarma te pregunta si fue real. El azúcar refuerza; la falta de premio la vuelve más paciente.</p>
+      <div class="chips" id="chips"></div>
+      <div class="tfig" id="tfig"><svg id="tsvg"></svg></div>
+      <div class="gains" id="gains"></div>
+      <button class="btn auto" id="auto"><b>Entrenar sola · 8 rondas</b><span>Sabotajes al azar a velocidad ×4</span></button>
+    </div>
+
+    <div class="panel logP">
+      <h2>Registro</h2>
+      <p class="hint">Lo que Musca sintió y decidió.</p>
+      <ol class="log" id="log"></ol>
+    </div>
+  </section>
+
+  <p class="note" id="note">Simulación inspirada en el conectoma de <i>Drosophila melanogaster</i> (FlyWire, CC-BY 4.0): las regiones y rutas siguen su anatomía, pero el modelo está simplificado para correr en tu navegador. El sitio vigilado es una copia simulada.</p>
+</div>
+
+<div class="toast" id="toast" role="alertdialog" aria-live="assertive">
+  <h4 id="toastH">Musca da la alarma</h4>
+  <p id="toastP"></p>
+  <div class="tb"><button class="yes" id="yes">Caída real · darle azúcar</button><button id="no">Falsa alarma</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const fmt=(x,d=2)=>x.toFixed(d).replace('.',',');
+const SENSE={gus:'Gusto',tmp:'Calor',vis:'Visión',olf:'Olfato'};
+const NAME={down:'el sitio no responde',e500:'el sitio responde error 500',slow:'el sitio responde lento',cert:'el certificado venció',deface:'la portada cambió'};
+const S={lastTruth:true,mode:'ok',truth:false,until:0,sim:0,speed:1,lat:140,hist:[],drive:0,T:1,gain:{gus:1,tmp:1,vis:1,olf:1},alarm:false,ep:null,eps:[],tHist:[1],beh:'calma',behUntil:0,reward:0,auto:false,lastProbe:0,calmSince:0,timers:[],an:{gus:0,tmp:0,vis:0,olf:0,dark:0}};
+
+/* ---------- sentidos ---------- */
+function senses(){const m=S.mode;return{gus:m==='down'||m==='e500'?1:0,tmp:m==='slow'?1:0,vis:m==='cert'?1:0,olf:m==='deface'?1:0,dark:m==='down'?1:0}}
+const API={on:false,sid:'',vivo:false,clave:'',status:200};
+function setMode(m,truth,dur){
+  if(m!=='ok')S.lastTruth=!!truth;
+  if(API.on){remote(m,truth,dur);return}
+  S.until=dur?S.sim+dur:0;observe(m);probe();
+}
+function observe(m){
+  if(m===S.mode){updateCode();return}
+  S.mode=m;
+  if(m!=='ok'&&!S.ep){const t=S.lastTruth;S.ep={type:m,truth:t,start:S.sim,alarmAt:null,label:null,senses:[]};log('s',(t?'Sabotaje: ':'Tropiezo: ')+NAME[m]+'.')}
+  if(m==='ok'&&S.ep)log('','El sitio volvió a la normalidad.');
+  document.querySelectorAll('#real .btn').forEach(b=>b.classList.toggle('on',b.dataset.m===m&&S.lastTruth));
+  renderPage();
+}
+function remote(m,truth,dur){
+  fetch('api/sabotaje.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:API.sid,modo:m,dur:dur||0,real:!!truth,clave:API.clave})})
+   .then(r=>r.json()).then(j=>{if(!j.ok)log('a',String(j.error||'No se pudo sabotear.'))}).catch(()=>log('a','Sin conexión con el servidor.'));
+}
+async function probeReal(){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),4000),t0=performance.now();
+  let m='ok',lat=4000,st=0;
+  try{
+    const r=await fetch('objetivo/?s='+API.sid+'&t='+Date.now(),{cache:'no-store',signal:ac.signal});
+    const tx=await r.text();lat=performance.now()-t0;st=r.status;
+    m=st>=500?'e500':lat>2000?'slow':r.headers.get('X-Musca-Cert')==='vencido'?'cert':tx.indexOf('ci-firma-original')<0?'deface':'ok';
+  }catch(e){m='down'}
+  clearTimeout(to);
+  API.status=st;S.lat=lat;S.hist.push({lat,ok:m==='ok'});if(S.hist.length>48)S.hist.shift();renderSpark();
+  observe(m);
+}
+async function probeLoop(){for(;;){const t0=performance.now();await probeReal();await new Promise(r=>setTimeout(r,Math.max(150,1000-(performance.now()-t0))))}}
+function probe(){
+  const m=S.mode;let lat=120+rnd()*60,ok=true;
+  if(m==='slow')lat=2600+rnd()*1400;
+  if(m==='e500')lat=70+rnd()*40;
+  if(m==='down'){lat=5000;ok=false}
+  if(m==='e500'||m==='cert'||m==='deface')ok=false;
+  if(m==='slow')ok=false;
+  S.lat=lat;S.hist.push({lat,ok});if(S.hist.length>48)S.hist.shift();
+  renderSpark();
+}
+
+/* ---------- reloj simulado ---------- */
+const waitSim=s=>new Promise(r=>S.timers.push({at:S.sim+s,fn:r}));
+function tick(dt){
+  S.sim+=dt;
+  S.timers=S.timers.filter(t=>{if(S.sim>=t.at){t.fn();return false}return true});
+  if(!API.on){
+    if(S.until&&S.sim>=S.until){S.until=0;setMode('ok')}
+    if(S.sim-S.lastProbe>=1){S.lastProbe=S.sim;probe()}
+  }
+  const an=senses();S.an=an;
+  let input=0;for(const k in S.gain)input+=S.gain[k]*an[k];
+  if(input>0)S.drive+=input*dt;else S.drive=Math.max(0,S.drive-1.6*dt);
+  if(S.ep&&!S.ep.alarmAt&&S.drive>=S.T)alarm(an);
+  if(S.mode==='ok'&&S.ep){
+    if(!S.calmSince)S.calmSince=S.sim;
+    if(S.sim-S.calmSince>2.5&&(S.ep.label||!S.ep.alarmAt))closeEp();
+  }else S.calmSince=0;
+  S.reward=Math.max(0,S.reward-dt*.5);
+  if(S.behUntil>S.sim)S.beh='comiendo';
+  else S.beh=S.alarm?'alarma':(input>0||S.drive>.15?'inquieta':'calma');
+}
+function alarm(an){
+  const ep=S.ep;ep.alarmAt=S.sim;ep.senses=Object.keys(S.gain).filter(k=>an[k]);
+  S.alarm=true;const det=ep.alarmAt-ep.start;S.lastDet=det;
+  log('a','Alarma: '+NAME[ep.type]+' ('+ep.senses.map(k=>SENSE[k].toLowerCase()).join(', ')+'). Detectada en '+fmt(det,1)+' s.');
+  $('#toastH').textContent='Musca da la alarma';
+  $('#toastP').textContent='Siente que '+NAME[ep.type]+'. La detectó en '+fmt(det,1)+' s. ¿Fue una caída real?';
+  $('#yes').disabled=$('#no').disabled=S.auto;
+  $('#toast').classList.add('show');
+  if(S.auto)waitSim(.8).then(()=>label(ep.truth));
+}
+function label(real){
+  const ep=S.ep;if(!ep||ep.label)return;
+  ep.label=real?'real':'falsa';$('#toast').classList.remove('show');
+  const det=ep.alarmAt-ep.start;
+  if(real){
+    S.reward=1;S.beh='comiendo';S.behUntil=S.sim+2.4;
+    ep.senses.forEach(k=>S.gain[k]=Math.min(2,S.gain[k]*1.08));
+    S.T=Math.max(.8,S.T*(det>6?.8:.96));
+    log('r','Premio: azúcar. Refuerza '+ep.senses.map(k=>SENSE[k].toLowerCase()).join(', ')+'.');
+    if(S.mode!=='ok'&&ep.truth&&!S.until)waitSim(1.4).then(()=>{if(S.mode!=='ok')setMode('ok')});
+  }else{
+    S.T=Math.min(8,S.T*1.45);ep.senses.forEach(k=>S.gain[k]=Math.max(.4,S.gain[k]*.92));
+    S.alarm=false;S.drive=0;
+    log('','Sin premio. Musca será más paciente: umbral '+fmt(S.T)+'.');
+  }
+  renderTrain();
+}
+function closeEp(){
+  const ep=S.ep;S.ep=null;S.calmSince=0;S.lastTruth=true;S.alarm=false;$('#toast').classList.remove('show');
+  const dur=S.sim-ep.start;
+  if(!ep.alarmAt&&ep.truth&&dur<1.5){renderTrain();return}
+  const out=ep.alarmAt?(ep.truth?'acierto':'falsa'):(ep.truth?'perdida':'ignorado');
+  if(out==='ignorado')log('r','Ignoró el tropiezo. Bien hecho.');
+  if(out==='perdida')log('a','No alcanzó a detectar la caída.');
+  S.eps.push(out);S.tHist.push(S.T);renderTrain();
+}
+
+/* ---------- botones ---------- */
+document.querySelectorAll('#real .btn').forEach(b=>b.onclick=()=>{if(S.ep&&S.mode!=='ok'&&S.mode!==b.dataset.m)setMode('ok');setMode(b.dataset.m,true,0)});
+document.querySelectorAll('#blips .btn').forEach(b=>b.onclick=()=>{if(S.mode!=='ok')return;setMode(b.dataset.t,false,b.dataset.t==='e500'?2.2:2.8)});
+$('#fix').onclick=()=>{if(S.mode!=='ok')setMode('ok')};
+$('#yes').onclick=()=>label(true);$('#no').onclick=()=>label(false);
+function lock(on){document.querySelectorAll('.sab .btn,#auto').forEach(b=>b.disabled=on)}
+$('#auto').onclick=async()=>{
+  if(S.auto)return;S.auto=true;S.speed=API.on?1:4;lock(true);
+  if(S.mode!=='ok')setMode('ok');while(S.ep)await waitSim(.25);
+  const real=['down','e500','slow','cert','deface'],fake=['e500','slow'];
+  for(let i=0;i<8;i++){
+    if(rnd()<.45){const t=fake[Math.floor(rnd()*2)];setMode(t,false,t==='e500'?2.2:2.8)}
+    else setMode(real[Math.floor(rnd()*real.length)],true,0);
+    let w=0;while(S.ep&&w<40){await waitSim(.25);w+=.25;if(w>25&&S.mode!=='ok')setMode('ok')}
+    await waitSim(1.5);
+  }
+  S.auto=false;S.speed=1;lock(false);log('','Entrenamiento terminado.');
+};
+
+/* ---------- registro ---------- */
+const logs=[];
+function log(c,t){
+  const d=new Date(),hh=[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+  logs.unshift({c,t,hh});logs.length=Math.min(logs.length,9);
+  const ol=$('#log');ol.textContent='';
+  logs.forEach(l=>{const li=document.createElement('li'),tm=document.createElement('time'),sp=document.createElement('span');tm.textContent=l.hh;sp.textContent=l.t;if(l.c)sp.className=l.c;li.append(tm,sp);ol.append(li)});
+}
+
+/* ---------- sitio de prueba ---------- */
+const PAGES={
+  ok:'<h3>Creatividad Informática</h3><p>Tu empresa no puede detenerse. Tus sistemas tampoco.</p><div class="row"><i></i><i></i><i></i></div>',
+  slow:'<div class="skel" style="width:70%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:50%"></div><p>Cargando…</p>',
+  down:'<h3>No se puede acceder a este sitio</h3><p>demo.creatividadinformatica.cl rechazó la conexión.</p><p class="mono">ERR_CONNECTION_REFUSED</p>',
+  e500:'<h3>500 · Internal Server Error</h3><p>El servidor encontró un error y no pudo completar la solicitud.</p>',
+  cert:'<h3>La conexión no es privada</h3><p>El certificado de este sitio venció hace 2 días.</p><p class="mono">NET::ERR_CERT_DATE_INVALID</p>',
+  deface:'<h3>h4ck3d by n0b0dy</h3><p>Esta no es la portada que publicaste.</p>'};
+function updateCode(){
+  const m=S.mode,code=$('#code');
+  code.textContent=API.on?(API.status||'—'):(m==='down'?'—':m==='e500'?'500':'200');code.classList.toggle('bad',m!=='ok');
+  $('#url').classList.toggle('bad',m==='cert');
+}
+function renderPage(){
+  const m=S.mode,p=$('#page');
+  if(API.on){
+    p.className='page live';p.dataset.cert=m==='cert';
+    let f=p.querySelector('iframe');if(!f){p.textContent='';f=document.createElement('iframe');f.title='Sitio vigilado';p.append(f)}
+    f.src='objetivo/?s='+API.sid+'&v='+Date.now();
+  }else{
+    p.innerHTML=PAGES[m];
+    p.className='page'+(m==='down'||m==='e500'||m==='cert'?' err':'')+(m==='deface'?' def':'');
+  }
+  updateCode();
+}
+function renderSpark(){
+  const sp=$('#spark');sp.innerHTML=S.hist.map(h=>'<i class="'+(h.ok?'':'bad')+'" style="height:'+Math.max(6,Math.min(100,h.lat/50))+'%"></i>').join('');
+  $('#latT').textContent=S.mode==='down'?'sin respuesta':Math.round(S.lat).toLocaleString('es-CL')+' ms';
+}
+
+/* ---------- entrenamiento ---------- */
+function renderTrain(){
+  const ch=$('#chips');const n=S.eps.length;
+  ch.innerHTML=S.eps.slice(-16).map(o=>{const ok=o==='acierto'||o==='ignorado';return '<span class="chip '+(ok?'ok':'no')+'" title="'+o+'">'+(ok?'✓':'×')+'</span>'}).join('')+(n?'':'<span class="chip empty"></span><span class="hint" style="margin:0;align-self:center">Aún no hay rondas.</span>');
+  const good=S.eps.filter(o=>o==='acierto'||o==='ignorado').length;
+  $('#stAcc').textContent=n?Math.round(good/n*100)+'%':'—';
+  $('#stT').textContent=fmt(S.T);$('#driveT').textContent='umbral '+fmt(S.T);
+  $('#stDet').textContent=S.lastDet==null?'—':fmt(S.lastDet,1)+' s';
+  $('#gains').innerHTML=Object.keys(S.gain).map(k=>'<div class="gain"><span>'+SENSE[k]+'</span><div class="meter"><i style="width:'+S.gain[k]/2*100+'%"></i></div><b>'+fmt(S.gain[k])+'</b></div>').join('');
+  drawT();
+}
+const tfig=$('#tfig'),tsvg=$('#tsvg');
+function drawT(){
+  const W=tfig.clientWidth,H=tfig.clientHeight;if(!W)return;
+  const h=S.tHist,mx=Math.max(3,...h)*1.1,l=8,r=W-54,t=10,b=H-22;
+  const x=i=>l+(h.length<2?0:i/(h.length-1))*(r-l),y=v=>b-(v/mx)*(b-t);
+  let d='M'+x(0)+','+y(h[0]);h.forEach((v,i)=>{if(i)d+=' H'+x(i)+' V'+y(v)});
+  const area=d+' V'+b+' H'+l+'Z';
+  tsvg.innerHTML='<line x1="'+l+'" x2="'+r+'" y1="'+b+'" y2="'+b+'" stroke="rgba(140,170,255,.2)"/>'+
+   '<path d="'+area+'" fill="rgba(139,123,255,.12)"/><path d="'+d+'" fill="none" stroke="#8b7bff" stroke-width="2"/>'+
+   '<circle cx="'+x(h.length-1)+'" cy="'+y(h[h.length-1])+'" r="4" fill="#8b7bff"/>'+
+   '<text x="'+(r+8)+'" y="'+(y(h[h.length-1])+4)+'">'+fmt(h[h.length-1])+'</text>'+
+   '<text x="'+l+'" y="'+(H-4)+'">Umbral por ronda</text>';
+}
+const tro=new ResizeObserver(drawT);tro.observe(tfig);
+
+/* ---------- la mosca ---------- */
+const fs=$('#flySvg');
+const LEGS=[{b:[184,160],k:[140,128],f:[124,84]},{b:[178,177],k:[122,178],f:[90,214]},{b:[182,195],k:[138,234],f:[122,292]}];
+const legSvg=(L,side)=>{const m=p=>side?[400-p[0],p[1]]:p;const b=m(L.b),k=m(L.k),f=m(L.f);return '<g class="leg"><path class="l" d="M'+b+' L'+k+' L'+f+'"/><circle class="dot" cx="'+k[0]+'" cy="'+k[1]+'" r="2.2"/><circle class="dot" cx="'+f[0]+'" cy="'+f[1]+'" r="2.6"/></g>'};
+const wing='M190,186 C160,196 126,262 132,320 C138,354 172,348 184,302 C192,270 196,228 194,196Z';
+const veins='M190,196 C176,240 160,290 146,330 M192,210 C184,250 176,300 172,340 M188,220 C164,250 146,280 138,300';
+fs.innerHTML='<defs><pattern id="eye" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.2" class="dot" opacity=".55"/></pattern></defs>'+
+ '<g class="radar"><circle cx="200" cy="200" r="70"/><circle cx="200" cy="200" r="125"/><circle cx="200" cy="200" r="180"/><line x1="20" y1="200" x2="380" y2="200"/><line x1="200" y1="20" x2="200" y2="380"/>'+
+ '<g class="sweep"><path d="M200,200 L200,20 A180,180 0 0 1 290,44 Z" fill="rgba(34,199,240,.06)"/></g></g>'+
+ '<g class="fly" id="fly">'+
+ LEGS.map(L=>legSvg(L,0)).join('')+LEGS.map(L=>legSvg(L,1)).join('')+
+ '<ellipse class="b" cx="200" cy="262" rx="30" ry="58"/>'+
+ [228,248,268,288].map((yy,i)=>'<path class="v" d="M'+(174+i*1.5)+','+yy+' Q200,'+(yy+10)+' '+(226-i*1.5)+','+yy+'"/>').join('')+
+ '<g id="wL"><path class="w" d="'+wing+'"/><path class="v" d="'+veins+'"/></g>'+
+ '<g id="wR"><g transform="translate(400 0) scale(-1 1)"><path class="w" d="'+wing+'"/><path class="v" d="'+veins+'"/></g></g>'+
+ '<ellipse class="b" cx="200" cy="176" rx="33" ry="35"/>'+
+ [[188,162],[212,162],[200,154],[190,186],[210,186],[200,176]].map(p=>'<circle class="dot" cx="'+p[0]+'" cy="'+p[1]+'" r="1.6"/>').join('')+
+ '<line id="prob" class="l" x1="200" y1="100" x2="200" y2="100" stroke-width="3"/>'+
+ '<ellipse class="b" cx="200" cy="124" rx="28" ry="22"/>'+
+ '<ellipse class="b" cx="177" cy="118" rx="15" ry="19" fill="url(#eye)"/><ellipse class="b" cx="223" cy="118" rx="15" ry="19" fill="url(#eye)"/>'+
+ '<path class="l" d="M194,104 L188,90 M206,104 L212,90"/></g>';
+const legEls=[...fs.querySelectorAll('.leg')];
+function animFly(t){
+  const b=S.beh,fly=$('#fly');let tr='',wa=0,ang=[0,0,0,0,0,0],pl=0;
+  if(b==='calma'){const g=16+14*Math.sin(t*9);ang=[g,0,0,g,0,0];tr='translate(0 '+fmt(Math.sin(t*9)*1,2).replace(',','.')+')'}
+  if(b==='inquieta'){const s=Math.sin(t*11)*12;ang=[s,-s,s,-s,s,-s];wa=4+3*Math.sin(t*3);tr='translate('+(6*Math.sin(t*.9)).toFixed(2)+' '+(5*Math.sin(t*1.3)).toFixed(2)+') rotate('+(5*Math.sin(t*.7)).toFixed(2)+' 200 200)'}
+  if(b==='alarma'){const j=()=>(Math.random()-.5)*4;ang=ang.map(()=>Math.sin(t*34)*5);wa=34+16*Math.sin(t*70);tr='translate('+j().toFixed(1)+' '+j().toFixed(1)+')'}
+  if(b==='comiendo'){pl=24}
+  if(reduce){ang=[0,0,0,0,0,0];wa=b==='alarma'?30:0;tr=''}
+  fly.setAttribute('transform',tr);
+  legEls.forEach((el,i)=>{const L=LEGS[i%3],side=i>2,a=side?-ang[i]:ang[i],bx=side?400-L.b[0]:L.b[0];el.setAttribute('transform','rotate('+a.toFixed(2)+' '+bx+' '+L.b[1]+')')});
+  $('#wL').setAttribute('transform','rotate('+wa.toFixed(2)+' 190 186)');$('#wR').setAttribute('transform','rotate('+(-wa).toFixed(2)+' 210 186)');
+  const pr=$('#prob'),cur=+pr.getAttribute('y2');pr.setAttribute('y2',(cur+((100-pl)-cur)*.15).toFixed(1));
+}
+
+/* ---------- el cerebro ---------- */
+const cv=$('#brain'),ctx=cv.getContext('2d'),fig=$('#brainFig');
+const SUB=[];
+const add=(id,x,y,rx,ry,mir)=>{SUB.push({id,x,y,rx,ry});if(mir)SUB.push({id,x:-x,y,rx,ry})};
+add('mb',-.27,-.27,.11,.09,1);add('mb',-.13,-.06,.07,.05,1);add('olf',-.14,.22,.08,.08,1);add('tmp',-.43,-.08,.08,.09,1);
+add('cx',0,-.13,.15,.055);add('cx',0,-.01,.055,.045);add('gus',0,.33,.17,.09);add('pam',-.06,.07,.045,.045,1);add('mbon',-.22,.04,.055,.05,1);add('dn',0,.49,.06,.08);
+const COL={cb:[59,107,255],vis:[59,107,255],gus:[34,199,240],tmp:[111,140,255],olf:[90,209,255],mb:[139,123,255],mbon:[179,139,255],pam:[198,255,77],cx:[79,227,193],dn:[232,238,252]};
+const RED=[255,61,90];
+const inE=(x,y,e)=>((x-e.x)/e.rx)**2+((y-e.y)/e.ry)**2<1;
+const N=[];
+for(let i=0;i<1800;i++){let x,y;do{x=(rnd()*2-1)*.58;y=(rnd()*2-1)*.46}while(!inE(x,y,{x:0,y:0,rx:.58,ry:.46}));let id='cb';for(const s of SUB)if(inE(x,y,s)){id=s.id;break}N.push({x,y,id,g:0})}
+for(let i=0;i<90;i++){const a=rnd()*6.283,r=Math.sqrt(rnd());N.push({x:Math.cos(a)*.06*r,y:.49+Math.sin(a)*.08*r,id:'dn',g:0})}
+for(const sd of[-1,1])for(let i=0;i<700;i++){const layer=Math.floor(rnd()*5),a=(rnd()-.5)*2.6,rr=.16+layer*.06+rnd()*.018;N.push({x:sd*(.62+Math.cos(a)*rr*.55+.02),y:Math.sin(a)*rr*1.05,id:'vis',g:0})}
+const CEN={};SUB.forEach(s=>(CEN[s.id]=CEN[s.id]||[]).push([s.x,s.y]));CEN.vis=[[-.78,0],[.78,0]];
+const act={},val={};Object.keys(COL).forEach(k=>{act[k]=.05;val[k]=0});
+const PATHS=[['gus','mb'],['tmp','mb'],['olf','mb'],['vis','mb'],['mb','mbon'],['mbon','dn'],['cx','dn'],['pam','mb'],['olf','tmp']];
+let parts=[],W=0,H=0,sc=1,ox=0,oy=0,dpr=1,stat=null,labels=false;
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  labels=W>=600;sc=Math.min((labels?W*.6:W-24)/2.1,(H-30)/1.15);ox=W/2;oy=H*.46;
+  stat=document.createElement('canvas');stat.width=cv.width;stat.height=cv.height;const s=stat.getContext('2d');s.scale(dpr,dpr);
+  s.strokeStyle='rgba(140,170,255,.16)';s.lineWidth=1;
+  [[0,0,.6,.48],[-.78,0,.24,.46],[.78,0,.24,.46]].forEach(e=>{s.beginPath();s.ellipse(ox+e[0]*sc,oy+e[1]*sc,e[2]*sc,e[3]*sc,0,0,7);s.stroke()});
+  s.beginPath();s.moveTo(ox-.05*sc,oy+.55*sc);s.lineTo(ox-.05*sc,oy+.62*sc);s.moveTo(ox+.05*sc,oy+.55*sc);s.lineTo(ox+.05*sc,oy+.62*sc);s.stroke();
+  N.forEach(n=>{const c=COL[n.id];s.fillStyle='rgba('+c+',.28)';s.fillRect(ox+n.x*sc-.8,oy+n.y*sc-.8,1.6,1.6)});
+  if(labels){
+    s.font='13px "DM Mono",monospace';s.fillStyle='#9aa8c8';s.strokeStyle='rgba(154,168,200,.35)';
+    const L=[['Visión · TLS','vis',0,-.42,-1],['Calor · latencia','tmp',0,-.08,-1],['Olfato · contenido','olf',0,.26,-1],['Memoria','mb',1,-.42,1],['Dopamina · premio','pam',1,.08,1],['Gusto · HTTP','gus',0,.36,1],['Salida · patas','dn',0,.56,1]];
+    L.forEach(([t,id,ci,ly,side])=>{const c=CEN[id][side<0?0:(CEN[id][1]?1:0)];const px=ox+c[0]*sc,py=oy+c[1]*sc,lx=ox+side*(1.05*sc+10),yy=oy+ly*sc;
+      s.beginPath();s.moveTo(px,py);s.lineTo(lx-side*4,yy);s.stroke();s.textAlign=side<0?'right':'left';s.textBaseline='middle';s.fillText(t,lx,yy)});
+  }
+}
+const bro=new ResizeObserver(resize);bro.observe(fig);
+function target(){
+  const a=S.an,an=a.gus+a.tmp+a.vis+a.olf;
+  const T={cb:.04+an*.05,gus:a.gus?.85:.14,tmp:a.tmp?.8:.05,vis:a.dark?.01:(a.vis?.8:.12),olf:a.olf?.85:.06,mb:.08+Math.min(1,an)*.55+S.reward*.3,mbon:Math.min(1,S.drive/S.T)*.9,pam:S.reward*.95+.02,cx:S.beh==='inquieta'?.5:.1,dn:S.beh==='alarma'?.95:S.beh==='inquieta'?.45:S.beh==='comiendo'?.5:.18};
+  const V={gus:a.gus,tmp:a.tmp,vis:a.vis,olf:a.olf,mb:Math.min(1,an)*.6,mbon:Math.min(1,S.drive/S.T),dn:S.beh==='alarma'?1:0,cb:an?.4:0,pam:0,cx:0};
+  return[T,V];
+}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function draw(dt){
+  if(!W)return;const[T,V]=target();
+  for(const k in act){act[k]+=(T[k]-act[k])*Math.min(1,dt*3);val[k]+=((V[k]||0)-val[k])*Math.min(1,dt*3)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(stat,0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  const cols={};for(const k in COL)cols[k]=mix(k==='pam'?COL.pam:COL[k],k==='pam'?COL.pam:RED,val[k]).join(',');
+  for(const k in CEN){if(act[k]<.2)continue;CEN[k].forEach(c=>{const x=ox+c[0]*sc,y=oy+c[1]*sc,r=(k==='vis'?.3:.16)*sc;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+cols[k]+','+(act[k]*.22)+')');g.addColorStop(1,'rgba('+cols[k]+',0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)})}
+  const f=Math.min(1,dt*60);
+  for(const n of N){
+    if(Math.random()<(.0015+act[n.id]*.06)*f)n.g=1;
+    if(n.g>.04){const x=ox+n.x*sc,y=oy+n.y*sc;ctx.fillStyle='rgba('+cols[n.id]+','+n.g.toFixed(2)+')';ctx.beginPath();ctx.arc(x,y,1+n.g*2.2,0,6.283);ctx.fill();n.g*=Math.pow(.86,f)}
+  }
+  if(!reduce)PATHS.forEach(([a,b])=>{if(Math.random()<act[a]*.5*f){const ca=CEN[a][Math.floor(Math.random()*CEN[a].length)];const cb=CEN[b].reduce((p,c)=>Math.hypot(c[0]-ca[0],c[1]-ca[1])<Math.hypot(p[0]-ca[0],p[1]-ca[1])?c:p);parts.push({a:ca,b:cb,t:0,c:cols[a],s:.8+Math.random()*.6})}});
+  parts=parts.filter(p=>p.t<1);
+  parts.forEach(p=>{p.t+=dt*p.s;const mx=(p.a[0]+p.b[0])/2+(p.b[1]-p.a[1])*.3,my=(p.a[1]+p.b[1])/2-(p.b[0]-p.a[0])*.3,u=1-p.t;
+    const x=ox+(u*u*p.a[0]+2*u*p.t*mx+p.t*p.t*p.b[0])*sc,y=oy+(u*u*p.a[1]+2*u*p.t*my+p.t*p.t*p.b[1])*sc,al=Math.sin(p.t*3.14);
+    ctx.fillStyle='rgba('+p.c+','+(al*.9).toFixed(2)+')';ctx.fillRect(x-1.8,y-1.8,3.6,3.6);ctx.fillStyle='rgba('+p.c+','+(al*.18).toFixed(2)+')';ctx.fillRect(x-5,y-5,10,10)});
+  ctx.globalCompositeOperation='source-over';
+}
+
+/* ---------- lecturas ---------- */
+const BEH={calma:['En calma','Se limpia las antenas. El sitio sabe dulce.'],inquieta:['Inquieta','Algo no le cuadra. Camina y acumula evidencia.'],alarma:['¡Alarma!','Bate las alas. Está segura de que algo anda mal.'],comiendo:['Comiendo','Recibió azúcar. La dopamina fija lo aprendido.']};
+const STAT={calma:'Sitio sano · Musca en calma',inquieta:'Algo raro · Musca inquieta',alarma:'Caída detectada · Musca en alarma',comiendo:'Premio recibido · Musca aprende'};
+let lastB='';
+function readouts(){
+  const a=S.an,m=S.mode;
+  const set=(id,t,mid,v,bad)=>{$(id).textContent=t;const e=$(mid);e.style.width=(v*100)+'%';e.style.background=bad?'var(--red)':'var(--cy)'};
+  set('#sGus',m==='down'?'sin respuesta · amargo':m==='e500'?'500 · amargo':'200 · dulce','#mGus',a.gus?1:.18,a.gus);
+  set('#sTmp',m==='down'?'—':Math.round(S.lat).toLocaleString('es-CL')+' ms'+(a.tmp?' · quema':''),'#mTmp',a.tmp?1:Math.min(1,S.lat/4000),a.tmp);
+  set('#sVis',a.dark?'oscuridad':a.vis?'vencido · borroso':'válido · 61 días','#mVis',a.vis?1:a.dark?.02:.2,a.vis);
+  set('#sOlf',a.olf?'olor extraño':'firma intacta','#mOlf',a.olf?1:.1,a.olf);
+  const r=Math.min(1,S.drive/(S.T*1.5));$('#driveI').style.width=(r*100)+'%';$('#drive').classList.toggle('hot',S.drive>=S.T*.7);
+  if(S.beh!==lastB){lastB=S.beh;$('#flyWrap').dataset.b=S.beh;$('#beh').textContent=BEH[S.beh][0];$('#behS').textContent=BEH[S.beh][1];$('#status').className='status '+S.beh;$('#statusT').textContent=STAT[S.beh]}
+}
+
+/* ---------- arranque ---------- */
+for(let i=0;i<48;i++)probe();
+renderTrain();
+async function init(){
+  const vivo=location.hash==='#vivo';let sid=vivo?'vivo':null;
+  try{sid=sid||sessionStorage.getItem('musca-sid')}catch(e){}
+  if(!sid){sid=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('musca-sid',sid)}catch(e){}}
+  API.sid=sid;API.vivo=vivo;
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),2500);const r=await fetch('objetivo/?s='+sid+'&ping=1',{cache:'no-store',signal:ac.signal});API.on=r.headers.get('X-Musca')==='1'}catch(e){}
+  const src=$('#src');
+  if(API.on){
+    S.hist=[];renderPage();
+    const u=new URL('objetivo/',location.href);$('#url').textContent=u.host+u.pathname;
+    src.innerHTML='<a href="#" id="lnkCopia">Tu copia</a><a href="#vivo" id="lnkVivo">En vivo</a>';
+    $(vivo?'#lnkVivo':'#lnkCopia').classList.add('on');
+    addEventListener('hashchange',()=>location.reload());
+    if(vivo){$('#claveBox').hidden=false;try{API.clave=sessionStorage.getItem('musca-clave')||''}catch(e){}$('#clave').value=API.clave;
+      $('#clave').oninput=e=>{API.clave=e.target.value;try{sessionStorage.setItem('musca-clave',API.clave)}catch(er){}}}
+    $('#auto span').textContent='Sabotajes al azar sobre el sitio real';
+    document.querySelector('.site .hint').textContent=vivo?'El sitio compartido: todos ven lo mismo.':'Tu copia del sitio real. Musca la prueba cada segundo.';
+    $('#note').textContent='Simulación inspirada en el conectoma de Drosophila melanogaster (FlyWire, CC-BY 4.0), simplificada para correr en tu navegador. Las fallas son reales: el sitio de la derecha responde de verdad con errores, lentitud o una portada cambiada.';
+    log('',vivo?'Musca vigila el sitio en vivo.':'Musca vigila tu copia del sitio real.');
+    probeLoop();
+  }else{
+    src.textContent='Simulación';renderPage();
+    log('','Musca despertó. Vigila demo.creatividadinformatica.cl.');
+  }
+}
+init();
+let last=performance.now(),acc=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const steps=S.speed;for(let i=0;i<steps;i++)tick(dt);
+  draw(dt);animFly(now/1000);acc+=dt;if(acc>.08){acc=0;readouts()}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
