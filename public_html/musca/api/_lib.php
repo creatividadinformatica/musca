@@ -10,6 +10,8 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === '_lib.php') {
     exit;
 }
 
+date_default_timezone_set('America/Santiago');
+
 const MUSCA_MODOS = ['ok', 'down', 'e500', 'slow', 'cert', 'deface'];
 
 function musca_cfg(): array
