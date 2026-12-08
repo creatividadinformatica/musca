@@ -1,8 +1,25 @@
 # Musca
 
-Una mosca con cerebro de conectoma vigila un sitio web. Siente las fallas como sabores, olores y calor, da la alarma y aprende con premios a distinguir una caída real de un tropiezo.
+![Musca: sabotaje, cerebro y espécimen](docs/captura.jpg)
 
-Experimento del [Lab de Creatividad Informática](https://lab.creatividadinformatica.cl/musca/).
+Una mosca virtual cuyo cerebro sigue el mapa real de las neuronas de la mosca de la fruta, puesta a vigilar un sitio web. No lee registros: **siente el sitio**. Un error le sabe amargo, la lentitud le quema, un certificado vencido le nubla la vista y una portada alterada le huele extraño. Da la alarma y aprende con premios a distinguir una caída real de un tropiezo. **Nadie le programó cuándo alarmarse.**
+
+Experimento 01 del [Lab de Creatividad Informática](https://lab.creatividadinformatica.cl/). En vivo: [lab.creatividadinformatica.cl/musca](https://lab.creatividadinformatica.cl/musca/).
+
+## Qué la hace distinta
+
+- **Frente a otra IA:** un modelo como los de chat aprende una sola vez, con millones de ejemplos y enormes servidores, y después queda fijo. Musca aprende mientras trabaja, con unas pocas decenas de premios, dentro del navegador. Su cerebro no lo diseñó un ingeniero: copia el cableado real de una mosca.
+- **Frente a un programa común:** cualquier programador escribe «avisa después de 3 fallas». En Musca nadie escribe esa regla: la conducta sale de cómo se conectan sus neuronas y se ajusta con premios. Si un negocio tolera más o menos, aprende otro criterio sin cambiar una línea de código.
+
+## Para qué sirve
+
+En este ejemplo vigila un sitio web, pero la idea sirve para cualquier sistema que entregue señales: las ventas de una tienda, la temperatura de una cámara de frío, el consumo eléctrico o los sensores de una obra. Aprende qué es normal para cada empresa y avisa solo cuando importa, con la alarma clásica de respaldo.
+
+## Cómo se entrena
+
+1. Rompe el sitio con un sabotaje (los botones de color son caídas reales; los ámbar, tropiezos que se arreglan solos).
+2. Cuando dé la alarma, dile si fue una **caída real** (le das azúcar) o una **falsa alarma**. El aviso trae una pista con el botón que la provocó.
+3. Mezcla caídas y tropiezos: aprende a ignorar lo pasajero sin perder lo grave.
 
 ## Cómo funciona
 
