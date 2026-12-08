@@ -17,7 +17,8 @@ Las señales llegan a la memoria (cuerpo fungiforme), que acumula un impulso de 
 
 - **Tu copia:** cada visitante sabotea su propia copia del sitio objetivo. Nadie puede botarle el sitio a otro.
 - **En vivo** (`/musca/#vivo`): un sitio compartido que todos ven igual. Solo se sabotea con la clave.
-- **Memoria:** lo que Musca aprende queda guardado en el servidor. La mosca en vivo acumula su entrenamiento con los días, y quienes la miran sin clave la ven aprender en tiempo real. Tu copia recuerda mientras tengas la pestaña abierta.
+- **Memoria:** lo que Musca aprende queda guardado en el servidor. La mosca en vivo acumula su entrenamiento con los días, y quienes la miran sin clave la ven aprender en tiempo real. Cada copia nueva de un visitante parte desde la mosca en vivo ya entrenada (hereda su umbral y sensibilidades, sin tocarla) y recuerda mientras tenga la pestaña abierta.
+- **Ideas:** al final de la página hay un formulario que envía a `../ideas/enviar.php`, el buzón de ideas del repositorio lab.
 - **Vigilante:** un cron que revisa sitios reales aunque nadie tenga la página abierta y avisa por correo o WhatsApp.
 
 Si la página se abre sin el servidor (por ejemplo, como archivo suelto), Musca funciona en modo simulación.

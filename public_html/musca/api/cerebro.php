@@ -24,6 +24,7 @@ function cerebro_nuevo(): array
         'buenas' => 0,
         'desde' => time(),
         'version' => 0,
+        'heredadas' => 0,
     ];
 }
 
@@ -41,6 +42,16 @@ function cerebro_leer(string $sid): array
             return array_merge(cerebro_nuevo(), $j);
         }
     }
+    // Una copia nueva parte desde la mosca en vivo ya entrenada (sin su historial).
+    if ($sid !== 'vivo' && is_file(cerebro_ruta('vivo'))) {
+        $v = cerebro_leer('vivo');
+        $c = cerebro_nuevo();
+        $c['T'] = $v['T'];
+        $c['gain'] = $v['gain'];
+        $c['tHist'] = [$v['T']];
+        $c['heredadas'] = $v['rondas'];
+        return $c;
+    }
     return cerebro_nuevo();
 }
 
@@ -50,7 +61,7 @@ function cerebro_publico(array $c): array
         'T' => $c['T'], 'gain' => $c['gain'],
         'eps' => array_slice($c['eps'], -40), 'tHist' => array_slice($c['tHist'], -60),
         'rondas' => $c['rondas'], 'buenas' => $c['buenas'],
-        'desde' => $c['desde'], 'version' => $c['version'],
+        'desde' => $c['desde'], 'version' => $c['version'], 'heredadas' => $c['heredadas'],
     ];
 }
 
@@ -87,7 +98,7 @@ flock($lock, LOCK_EX);
 $c = cerebro_leer($sid);
 
 if ($accion === 'olvidar') {
-    $c = cerebro_nuevo();
+    $c = cerebro_nuevo();   // olvidar es empezar de cero de verdad, sin heredar
 } else {
     if (!musca_permitido()) {
         musca_json(['ok' => false, 'error' => 'Demasiadas rondas. Espera un rato.'], 429);

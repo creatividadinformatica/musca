@@ -24,10 +24,23 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .mono{font-family:"DM Mono",ui-monospace,monospace}
 .wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding-block:clamp(20px,3vw,40px) 120px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px 32px;margin-bottom:22px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:14px;margin-bottom:14px}
-.brand svg{width:22px;height:22px}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.ci{display:flex;color:var(--ink);line-height:0}
+.ciLogo{height:42px;width:auto}
+.prod{color:var(--ink2);font-size:14px;flex:1 1 auto}
+.back{margin-left:auto;color:var(--ink);font-size:14px;text-decoration:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap}
+.back:hover{border-color:var(--cy)}
+.kicker{color:var(--cy);font-size:14px;margin:0 0 10px}
+.lead b{color:var(--ink);font-weight:500}
+.explica{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ex{border:1px solid var(--line);border-top:2px solid var(--c);border-radius:14px;padding:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 8%,transparent),transparent 70%),var(--panel)}
+.ex h3{margin:0 0 8px;font-size:16px;font-weight:500;color:var(--c)}
+.ex p,.ex ol{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
+.ex ol{padding-left:18px}
+.ex li+li{margin-top:4px}
+.ex b{color:var(--ink);font-weight:500}
 h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0}
-.lead{color:var(--ink2);max-width:56ch;margin:10px 0 0;font-size:16px}
+.lead{color:var(--ink2);max-width:72ch;margin:10px 0 0;font-size:16px}
 .stats{display:grid;grid-template-columns:repeat(3,auto);gap:10px 28px}
 .stat b{display:block;font-family:"DM Mono",monospace;font-weight:500;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em;white-space:nowrap}
 .stat span{color:var(--ink2);font-size:13px}
@@ -39,7 +52,10 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .gA{display:grid;gap:14px;grid-template-columns:290px minmax(0,1fr) 400px;grid-template-areas:"sab brain fly"}
 .gB{display:grid;gap:14px;margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"site train log"}
 .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}
-.panel h2{font-size:18px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em}
+.panel h2{font-size:18px;font-weight:500;margin:0 0 4px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.panel h2::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.sab{--acc:#ff4d6a}.brainP{--acc:#9b7bff}.flyP{--acc:#22c7f0}.site{--acc:#3b6bff}.train{--acc:#c6ff4d}.logP{--acc:#8a98bd}.ideas{--acc:#ffb547}
+.panel{border-top:2px solid color-mix(in srgb,var(--acc,#3b6bff) 75%,transparent);background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--acc,#3b6bff) 9%,transparent),transparent 60%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .hint{color:var(--ink2);font-size:14px;margin:0 0 14px}
 .flyP{display:flex;flex-direction:column}
 .traceH{color:var(--ink2);font-size:14px;margin:20px 0 6px}
@@ -55,6 +71,13 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.on{border-color:var(--red);background:rgba(255,61,90,.12)}
+.sab .btn:not(.fix){--c:#ff4d6a;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),color-mix(in srgb,var(--c) 4%,transparent))}
+.sab .btn:not(.fix):hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+.sab .btn.on{box-shadow:0 0 0 1px var(--c),0 0 22px -4px var(--c)}
+.sab .btn span{color:#b9c4de}
+.sab .btn[data-m=down]:not(.fix),.sab .btn[data-m=e500]:not(.fix){--c:#b06cff}.sab .btn[data-m=slow]:not(.fix){--c:#ff80c4}.sab .btn[data-m=cert]:not(.fix){--c:#34d3e6}.sab .btn[data-m=deface]:not(.fix){--c:#5692ff}
+#blips .btn{--c:#ffb547}
+.sab .btn i{font-style:normal;color:var(--c);font-size:12px;margin-left:6px}
 .sub{color:var(--ink2);font-size:13px;margin:16px 0 8px}
 .fix{margin-top:12px;text-align:center;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fix b{font-size:15px}
@@ -147,12 +170,25 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .gain{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
 .gain .meter{height:6px}.gain .meter i{background:var(--vio)}
 .gain b{font-family:"DM Mono",monospace;font-weight:400;color:var(--ink);text-align:right}
-.auto{margin-top:14px;text-align:center}
-.auto:hover{border-color:var(--lime);background:rgba(198,255,77,.07)}
+.auto{margin-top:14px;text-align:center;border-color:rgba(198,255,77,.45);background:rgba(198,255,77,.08)}
+.auto b{color:var(--lime)}
+.auto:hover{border-color:var(--lime);background:rgba(198,255,77,.15)}
 .log{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14px}
 .log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid rgba(140,170,255,.07)}
 .log time{font-family:"DM Mono",monospace;color:var(--ink2);font-size:13px}
 .log .a{color:var(--red)}.log .r{color:var(--lime)}.log .s{color:#ffb38a}
+.ideas{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;align-items:start}
+.ideas form{display:grid;gap:8px}
+.ideas label{font-size:14px;color:var(--ink2)}
+.ideas textarea,.ideas input{width:100%;font:16px "Sora",sans-serif;font-weight:300;color:var(--ink);background:#060a14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.ideas textarea:focus,.ideas input:focus{outline:none;border-color:#ffb547}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two div{display:grid;gap:6px}
+.trap{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
+.go{font:500 15px "Sora",sans-serif;padding:11px 20px;border-radius:999px;border:0;background:#ffb547;color:#1a1000;cursor:pointer}
+.go:hover{background:#ffc46e}.go:disabled{opacity:.6;cursor:default}
+#ideaMsg{font-size:14px;color:var(--ink2)}#ideaMsg.ok{color:var(--lime)}#ideaMsg.bad{color:var(--red)}
 .note{color:var(--ink2);font-size:13px;margin:26px 0 0;max-width:90ch}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:20;width:min(560px,calc(100% - 32px));background:#140812;border:1px solid var(--red);border-radius:16px;padding:16px 18px;box-shadow:0 0 0 1px rgba(255,61,90,.2),0 20px 60px -20px rgba(255,61,90,.5);transition:transform .45s cubic-bezier(.2,.7,.1,1),visibility .45s}
 .toast{visibility:hidden}
@@ -164,8 +200,16 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .tb .yes{background:var(--lime);color:#0b1200;border-color:var(--lime)}
 .tb button:disabled{opacity:.5}
 button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
-@media(max-width:1180px){.gA{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brain brain" "sab fly"}.gB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"site train" "log log"}}
+@media(max-width:1180px){.explica{grid-template-columns:repeat(2,minmax(0,1fr))}.gA{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brain brain" "sab fly"}.gB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"site train" "log log"}}
 @media(max-width:760px){
+.explica{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;gap:10px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+.explica::-webkit-scrollbar{display:none}
+.ex{flex:0 0 82%;scroll-snap-align:start}
+.prod{display:none}
+.ciLogo{height:36px}
+.ideas{grid-template-columns:minmax(0,1fr)}
+.two{grid-template-columns:minmax(0,1fr)}
+.sab .btn:not(.fix){border-left-width:1px}
 .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .top{margin-bottom:14px;gap:14px}
 .lead{font-size:15px}
@@ -207,11 +251,16 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 <body>
 
 <div class="wrap">
+  <nav class="topbar" aria-label="Creatividad Informática">
+    <a class="ci" href="https://creatividadinformatica.cl" target="_blank" rel="noopener" aria-label="Creatividad Informática"><svg class="ciLogo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 469.00 195.77"><g transform="translate(88.51 97.89) scale(0.7000)"><g fill="currentColor"><polygon points="0.00,-54.00 44.97,-28.04 84.80,-51.04 0.00,-100.00 -84.80,-51.04 -44.97,-28.04 0.00,-54.00"/><polygon points="-46.77,27.00 -46.77,-24.92 -86.60,-47.92 -86.60,50.00 -1.80,98.96 -1.80,52.96 -46.77,27.00"/><polygon points="46.77,27.00 1.80,52.96 1.80,98.96 86.60,50.00 46.77,27.00"/><polygon points="4.33,-30.80 -20.90,-16.23 4.33,-1.66 29.56,-16.23 4.33,-30.80"/><polygon points="-22.34,15.40 2.89,29.97 2.89,0.83 -22.34,-13.74 -22.34,15.40"/><polygon points="31.00,15.40 31.00,-13.74 5.77,0.83 5.77,29.97 31.00,15.40"/></g></g><g transform="translate(-10.88 5.89)" fill="currentColor"><path d="M204.12 84.79Q199.72 84.79 196.62 83.27Q193.52 81.76 191.61 79.27Q189.69 76.78 188.79 73.90Q187.89 71.02 187.89 68.34V67.37Q187.89 64.42 188.81 61.52Q189.74 58.61 191.65 56.24Q193.56 53.86 196.62 52.41Q199.68 50.96 203.86 50.96Q208.22 50.96 211.38 52.50Q214.55 54.04 216.42 56.79Q218.29 59.54 218.64 63.28H213.32Q212.97 60.81 211.67 59.16Q210.37 57.51 208.37 56.68Q206.37 55.84 203.86 55.84Q201.26 55.84 199.26 56.76Q197.26 57.69 195.94 59.32Q194.62 60.94 193.94 63.12Q193.26 65.30 193.26 67.90Q193.26 70.36 193.94 72.54Q194.62 74.72 195.98 76.39Q197.35 78.06 199.39 78.98Q201.44 79.91 204.12 79.91Q208.00 79.91 210.64 77.99Q213.28 76.08 213.85 72.52H219.22Q218.78 75.90 216.93 78.70Q215.08 81.49 211.87 83.14Q208.66 84.79 204.12 84.79ZM224.98 84.00V60.28H229.07V70.18H228.90Q228.90 65.08 231.14 62.55Q233.38 60.02 237.78 60.02H238.62V64.55H237.04Q233.69 64.55 231.91 66.33Q230.13 68.12 230.13 71.42V84.00ZM253.84 84.79Q250.76 84.79 248.48 83.74Q246.19 82.68 244.74 80.94Q243.28 79.20 242.56 77.03Q241.83 74.85 241.83 72.56V71.72Q241.83 69.39 242.56 67.21Q243.28 65.04 244.74 63.30Q246.19 61.56 248.41 60.53Q250.63 59.49 253.58 59.49Q257.41 59.49 259.96 61.16Q262.51 62.84 263.79 65.50Q265.06 68.16 265.06 71.24V73.31H244.03V69.83H261.59L260.18 71.59Q260.18 69.22 259.43 67.48Q258.68 65.74 257.23 64.79Q255.78 63.85 253.58 63.85Q251.29 63.85 249.75 64.90Q248.21 65.96 247.46 67.81Q246.72 69.66 246.72 72.16Q246.72 74.54 247.46 76.41Q248.21 78.28 249.80 79.36Q251.38 80.44 253.84 80.44Q256.31 80.44 257.89 79.36Q259.48 78.28 259.83 76.83H264.62Q264.14 79.25 262.67 81.05Q261.19 82.86 258.95 83.82Q256.70 84.79 253.84 84.79ZM285.44 84.00V76.92H284.60V68.91Q284.60 66.71 283.46 65.56Q282.31 64.42 280.07 64.42Q278.84 64.42 277.34 64.46Q275.84 64.51 274.41 64.57Q272.98 64.64 271.88 64.73V60.28Q272.85 60.20 274.02 60.13Q275.18 60.06 276.44 60.02Q277.69 59.98 278.84 59.98Q282.44 59.98 284.82 60.90Q287.20 61.82 288.36 63.83Q289.53 65.83 289.53 69.17V84.00ZM277.74 84.62Q275.14 84.62 273.20 83.71Q271.27 82.81 270.21 81.07Q269.16 79.34 269.16 76.92Q269.16 74.36 270.37 72.69Q271.58 71.02 273.82 70.18Q276.06 69.35 279.19 69.35H285.13V72.74H279.06Q276.72 72.74 275.49 73.86Q274.26 74.98 274.26 76.78Q274.26 78.59 275.49 79.67Q276.72 80.74 279.06 80.74Q280.42 80.74 281.65 80.24Q282.88 79.73 283.70 78.54Q284.51 77.36 284.60 75.20L285.92 76.92Q285.70 79.42 284.71 81.12Q283.72 82.81 281.98 83.71Q280.24 84.62 277.74 84.62ZM306.95 84.26Q304.00 84.26 301.98 83.47Q299.96 82.68 298.92 80.74Q297.89 78.81 297.89 75.51V53.38H302.77V75.95Q302.77 77.80 303.76 78.79Q304.75 79.78 306.56 79.78H310.52V84.26ZM293.97 64.11V60.28H310.52V64.11ZM317.78 84.00V60.28H322.92V84.00ZM314.30 64.24V60.28H322.92V64.24ZM319.45 56.98Q317.86 56.98 317.09 56.15Q316.32 55.31 316.32 53.99Q316.32 52.72 317.09 51.86Q317.86 51.00 319.45 51.00Q321.08 51.00 321.85 51.86Q322.62 52.72 322.62 53.99Q322.62 55.31 321.85 56.15Q321.08 56.98 319.45 56.98ZM335.99 84.00 328.25 60.28H333.62L341.10 84.00ZM337.44 84.00V79.82H343.21V84.00ZM339.64 84.00 346.16 60.28H351.17L344.44 84.00ZM357.95 84.00V60.28H363.10V84.00ZM354.47 64.24V60.28H363.10V64.24ZM359.62 56.98Q358.04 56.98 357.27 56.15Q356.50 55.31 356.50 53.99Q356.50 52.72 357.27 51.86Q358.04 51.00 359.62 51.00Q361.25 51.00 362.02 51.86Q362.79 52.72 362.79 53.99Q362.79 55.31 362.02 56.15Q361.25 56.98 359.62 56.98ZM381.14 84.79Q378.58 84.79 376.49 83.87Q374.40 82.94 372.84 81.27Q371.28 79.60 370.44 77.40Q369.61 75.20 369.61 72.60V71.77Q369.61 69.22 370.42 66.99Q371.24 64.77 372.73 63.10Q374.23 61.43 376.32 60.48Q378.41 59.54 380.96 59.54Q383.69 59.54 385.87 60.70Q388.04 61.87 389.39 64.27Q390.73 66.66 390.86 70.36L389.10 67.94V51.88H394.25V84.00H390.16V73.70H391.30Q391.17 77.53 389.74 80.00Q388.31 82.46 386.06 83.63Q383.82 84.79 381.14 84.79ZM382.10 80.35Q384.08 80.35 385.69 79.47Q387.30 78.59 388.29 76.89Q389.28 75.20 389.28 72.91V71.02Q389.28 68.78 388.26 67.19Q387.25 65.61 385.62 64.77Q384.00 63.94 382.06 63.94Q379.90 63.94 378.25 64.97Q376.60 66.00 375.68 67.85Q374.76 69.70 374.76 72.16Q374.76 74.67 375.70 76.52Q376.65 78.37 378.32 79.36Q379.99 80.35 382.10 80.35ZM416.64 84.00V76.92H415.81V68.91Q415.81 66.71 414.66 65.56Q413.52 64.42 411.28 64.42Q410.04 64.42 408.55 64.46Q407.05 64.51 405.62 64.57Q404.19 64.64 403.09 64.73V60.28Q404.06 60.20 405.23 60.13Q406.39 60.06 407.65 60.02Q408.90 59.98 410.04 59.98Q413.65 59.98 416.03 60.90Q418.40 61.82 419.57 63.83Q420.74 65.83 420.74 69.17V84.00ZM408.94 84.62Q406.35 84.62 404.41 83.71Q402.48 82.81 401.42 81.07Q400.36 79.34 400.36 76.92Q400.36 74.36 401.57 72.69Q402.78 71.02 405.03 70.18Q407.27 69.35 410.40 69.35H416.34V72.74H410.26Q407.93 72.74 406.70 73.86Q405.47 74.98 405.47 76.78Q405.47 78.59 406.70 79.67Q407.93 80.74 410.26 80.74Q411.63 80.74 412.86 80.24Q414.09 79.73 414.91 78.54Q415.72 77.36 415.81 75.20L417.13 76.92Q416.91 79.42 415.92 81.12Q414.93 82.81 413.19 83.71Q411.45 84.62 408.94 84.62ZM438.29 84.79Q435.74 84.79 433.65 83.87Q431.56 82.94 430.00 81.27Q428.44 79.60 427.60 77.40Q426.76 75.20 426.76 72.60V71.77Q426.76 69.22 427.58 66.99Q428.39 64.77 429.89 63.10Q431.38 61.43 433.47 60.48Q435.56 59.54 438.12 59.54Q440.84 59.54 443.02 60.70Q445.20 61.87 446.54 64.27Q447.88 66.66 448.02 70.36L446.26 67.94V51.88H451.40V84.00H447.31V73.70H448.46Q448.32 77.53 446.89 80.00Q445.46 82.46 443.22 83.63Q440.98 84.79 438.29 84.79ZM439.26 80.35Q441.24 80.35 442.85 79.47Q444.45 78.59 445.44 76.89Q446.43 75.20 446.43 72.91V71.02Q446.43 68.78 445.42 67.19Q444.41 65.61 442.78 64.77Q441.15 63.94 439.22 63.94Q437.06 63.94 435.41 64.97Q433.76 66.00 432.84 67.85Q431.91 69.70 431.91 72.16Q431.91 74.67 432.86 76.52Q433.80 78.37 435.48 79.36Q437.15 80.35 439.26 80.35Z"/><path d="M190.70 132.00V99.88H194.05V132.00ZM203.95 132.00V108.72H206.59V118.49H206.06Q206.06 115.24 207.03 112.90Q208.00 110.57 209.93 109.30Q211.87 108.02 214.82 108.02H214.95Q219.35 108.02 221.50 110.77Q223.66 113.52 223.66 118.49V132.00H220.40V117.79Q220.40 114.75 218.73 112.90Q217.06 111.06 214.07 111.06Q210.99 111.06 209.12 112.97Q207.25 114.88 207.25 118.01V132.00ZM233.08 132.00V106.92Q233.08 103.27 234.97 101.51Q236.86 99.75 240.64 99.75H243.59V102.56H240.03Q238.18 102.56 237.21 103.53Q236.24 104.50 236.24 106.26V132.00ZM229.69 111.45V108.90H244.08V111.45ZM259.65 132.75Q256.66 132.75 254.39 131.71Q252.13 130.68 250.57 128.94Q249.00 127.20 248.19 125.05Q247.38 122.89 247.38 120.65V120.03Q247.38 117.79 248.21 115.61Q249.05 113.43 250.63 111.72Q252.22 110.00 254.48 108.97Q256.75 107.93 259.65 107.93Q262.60 107.93 264.87 108.97Q267.13 110.00 268.72 111.72Q270.30 113.43 271.11 115.61Q271.93 117.79 271.93 120.03V120.65Q271.93 122.89 271.14 125.05Q270.34 127.20 268.78 128.94Q267.22 130.68 264.93 131.71Q262.64 132.75 259.65 132.75ZM259.65 129.80Q262.56 129.80 264.56 128.50Q266.56 127.20 267.62 125.07Q268.67 122.94 268.67 120.34Q268.67 117.70 267.59 115.57Q266.52 113.43 264.49 112.18Q262.47 110.92 259.65 110.92Q256.88 110.92 254.86 112.18Q252.83 113.43 251.75 115.57Q250.68 117.70 250.68 120.34Q250.68 122.94 251.73 125.07Q252.79 127.20 254.79 128.50Q256.79 129.80 259.65 129.80ZM279.19 132.00V108.72H281.83V118.45H281.56Q281.56 113.34 283.81 110.90Q286.05 108.46 290.85 108.46H291.60V111.45H290.23Q286.45 111.45 284.47 113.41Q282.49 115.37 282.49 119.15V132.00ZM297.45 132.00V108.68H300.09V118.49H299.56Q299.56 115.28 300.46 112.95Q301.36 110.62 303.17 109.32Q304.97 108.02 307.74 108.02H307.88Q310.65 108.02 312.45 109.30Q314.26 110.57 315.14 112.90Q316.02 115.24 316.02 118.49H314.96Q314.96 115.28 315.86 112.95Q316.76 110.62 318.59 109.32Q320.42 108.02 323.19 108.02H323.32Q326.09 108.02 327.92 109.30Q329.74 110.57 330.65 112.90Q331.55 115.24 331.55 118.49V132.00H328.25V117.74Q328.25 114.66 326.75 112.86Q325.26 111.06 322.44 111.06Q319.54 111.06 317.84 112.93Q316.15 114.80 316.15 117.96V132.00H312.85V117.74Q312.85 114.66 311.35 112.86Q309.86 111.06 307.04 111.06Q304.14 111.06 302.44 112.93Q300.75 114.80 300.75 117.96V132.00ZM354.47 132.00V125.00H353.94V116.73Q353.94 114.14 352.58 112.75Q351.22 111.36 348.36 111.36Q347.04 111.36 345.69 111.41Q344.35 111.45 343.14 111.52Q341.93 111.58 341.01 111.67V108.77Q341.98 108.68 342.99 108.59Q344.00 108.50 345.08 108.48Q346.16 108.46 347.17 108.46Q350.73 108.46 352.91 109.34Q355.09 110.22 356.10 112.09Q357.11 113.96 357.11 117.04V132.00ZM346.60 132.62Q344.13 132.62 342.24 131.74Q340.35 130.86 339.31 129.18Q338.28 127.51 338.28 125.14Q338.28 122.80 339.36 121.18Q340.44 119.55 342.48 118.69Q344.53 117.83 347.43 117.83H354.25V120.34H347.21Q344.44 120.34 342.97 121.68Q341.49 123.02 341.49 125.18Q341.49 127.38 343.03 128.68Q344.57 129.98 347.21 129.98Q348.84 129.98 350.34 129.38Q351.83 128.79 352.84 127.36Q353.86 125.93 353.94 123.42L354.91 124.78Q354.74 127.38 353.68 129.12Q352.62 130.86 350.82 131.74Q349.02 132.62 346.60 132.62ZM346.42 105.07 350.25 96.58H353.68L349.19 105.07ZM374.32 132.26Q371.90 132.26 370.14 131.56Q368.38 130.86 367.41 129.16Q366.44 127.47 366.44 124.61V101.38H369.61V125.09Q369.61 127.12 370.71 128.19Q371.81 129.27 373.83 129.27H378.01V132.26ZM362.26 111.23V108.72H378.01V111.23ZM386.15 132.00V108.72H389.41V132.00ZM382.41 111.36V108.72H389.41V111.36ZM386.86 104.41Q385.67 104.41 385.07 103.77Q384.48 103.14 384.48 102.17Q384.48 101.20 385.07 100.56Q385.67 99.92 386.86 99.92Q388.04 99.92 388.62 100.56Q389.19 101.20 389.19 102.17Q389.19 103.14 388.62 103.77Q388.04 104.41 386.86 104.41ZM408.42 132.75Q405.47 132.75 403.29 131.71Q401.11 130.68 399.66 128.90Q398.21 127.12 397.48 124.96Q396.76 122.80 396.76 120.60V119.99Q396.76 117.74 397.48 115.61Q398.21 113.48 399.66 111.74Q401.11 110.00 403.29 108.97Q405.47 107.93 408.33 107.93Q411.23 107.93 413.50 108.99Q415.76 110.04 417.17 111.98Q418.58 113.92 418.84 116.56H415.68Q415.28 114.14 413.41 112.53Q411.54 110.92 408.33 110.92Q405.56 110.92 403.73 112.18Q401.90 113.43 400.98 115.57Q400.06 117.70 400.06 120.30Q400.06 122.85 400.98 125.03Q401.90 127.20 403.75 128.50Q405.60 129.80 408.42 129.80Q410.57 129.80 412.18 129.03Q413.78 128.26 414.77 126.94Q415.76 125.62 415.94 124.04H419.11Q418.93 126.68 417.46 128.63Q415.98 130.59 413.65 131.67Q411.32 132.75 408.42 132.75ZM439.88 132.00V125.00H439.35V116.73Q439.35 114.14 437.98 112.75Q436.62 111.36 433.76 111.36Q432.44 111.36 431.10 111.41Q429.76 111.45 428.55 111.52Q427.34 111.58 426.41 111.67V108.77Q427.38 108.68 428.39 108.59Q429.40 108.50 430.48 108.48Q431.56 108.46 432.57 108.46Q436.14 108.46 438.31 109.34Q440.49 110.22 441.50 112.09Q442.52 113.96 442.52 117.04V132.00ZM432.00 132.62Q429.54 132.62 427.64 131.74Q425.75 130.86 424.72 129.18Q423.68 127.51 423.68 125.14Q423.68 122.80 424.76 121.18Q425.84 119.55 427.89 118.69Q429.93 117.83 432.84 117.83H439.66V120.34H432.62Q429.84 120.34 428.37 121.68Q426.90 123.02 426.90 125.18Q426.90 127.38 428.44 128.68Q429.98 129.98 432.62 129.98Q434.24 129.98 435.74 129.38Q437.24 128.79 438.25 127.36Q439.26 125.93 439.35 123.42L440.32 124.78Q440.14 127.38 439.08 129.12Q438.03 130.86 436.22 131.74Q434.42 132.62 432.00 132.62Z" stroke="currentColor" stroke-width="0.32" stroke-linejoin="round"/></g></svg></a>
+    <span class="prod">Un producto de Creatividad Informática</span>
+    <a class="back" href="../">← Volver al Lab</a>
+  </nav>
   <header class="top">
     <div>
-      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/></svg>Lab · Creatividad Informática</div>
+      <p class="kicker">Experimento 01 del Lab · Bioinformática</p>
       <h1>Musca</h1>
-      <p class="lead">Una mosca con cerebro de conectoma vigila un sitio web. Sabotéalo, mira cómo lo siente su cerebro y enséñale, con azúcar, qué es una caída de verdad.</p>
+      <p class="lead">Una mosca virtual cuyo cerebro sigue el mapa real de las neuronas de la mosca de la fruta, puesta a vigilar un sitio web. No lee registros: <b>siente el sitio</b>. Un error le sabe amargo, la lentitud le quema, un certificado vencido le nubla la vista y una portada alterada le huele extraño. Cuando algo anda mal da la alarma, y <b>aprende de ti</b> qué es una caída de verdad.</p>
       <div class="status" id="status"><i></i><span id="statusT">Sitio sano · Musca en calma</span></div><span class="src" id="src">Simulación</span>
     </div>
     <div class="stats">
@@ -220,6 +269,13 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
       <div class="stat"><b id="stDet">—</b><span>Última detección</span></div>
     </div>
   </header>
+
+  <section class="explica" aria-label="Cómo funciona Musca">
+    <div class="ex" style="--c:#c6ff4d"><h3>Cómo se entrena</h3><ol><li>Rompe el sitio con un sabotaje.</li><li>Cuando dé la alarma, dile si fue una <b>caída real</b> (le das azúcar) o una <b>falsa alarma</b>.</li><li>Mezcla caídas y tropiezos: aprende a ignorar lo pasajero sin perder lo grave.</li></ol></div>
+    <div class="ex" style="--c:#22c7f0"><h3>Para qué sirve</h3><p>Vigilar sitios y sistemas críticos con menos falsas alarmas: un monitor que aprende qué le importa a tu empresa. Hoy ya vigila nuestros sitios y avisa por correo.</p></div>
+    <div class="ex" style="--c:#b06cff"><h3>¿En qué se diferencia de otra IA?</h3><p>Un modelo de lenguaje aprende de millones de textos antes de usarse y después no cambia. Musca aprende <b>mientras trabaja</b>, con premios, como un animal, y su cerebro tiene la forma de uno real. Es pequeña, pero puedes ver cada decisión.</p></div>
+    <div class="ex" style="--c:#ff4d6a"><h3>¿Y un monitor común?</h3><p>Avisa ante cualquier falla, aunque dure dos segundos. Musca suma evidencia como un sistema nervioso antes de alarmarse, y la alarma clásica sigue de respaldo para las caídas totales.</p></div>
+  </section>
 
   <section class="gA">
     <div class="panel sab">
@@ -271,7 +327,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
       <h2>Sitio vigilado</h2>
       <p class="hint">Musca lo prueba una vez por segundo.</p>
       <div class="browser">
-        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url">https://demo.creatividadinformatica.cl</span><span class="code" id="code">200</span></div>
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="url">lab.creatividadinformatica.cl/musca/objetivo/</span><span class="code" id="code">200</span></div>
         <div class="page" id="page"></div>
         <div class="spark" id="spark"></div>
         <div class="sfoot"><span>Latencia, últimos 48 chequeos</span><span id="latT" class="mono">140 ms</span></div>
@@ -293,6 +349,21 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
       <p class="hint">Lo que Musca sintió y decidió.</p>
       <ol class="log" id="log"></ol>
     </div>
+  </section>
+
+  <section class="panel ideas" id="ideas">
+    <div class="ideasTxt">
+      <h2>¿Qué te gustaría que hagamos con Musca?</h2>
+      <p class="hint">Cuéntanos dónde la usarías, qué debería vigilar o qué otro experimento te gustaría ver. Leemos cada idea.</p>
+    </div>
+    <form id="ideaForm" novalidate>
+      <label for="idea">Tu idea</label>
+      <textarea id="idea" rows="4" maxlength="1500" required placeholder="Ej.: que vigile la caja de mi tienda en línea y me avise por WhatsApp"></textarea>
+      <div class="two"><div><label for="ideaNombre">Nombre (opcional)</label><input id="ideaNombre" maxlength="80" autocomplete="name"></div>
+      <div><label for="ideaContacto">Correo o teléfono (opcional)</label><input id="ideaContacto" maxlength="120" autocomplete="email"></div></div>
+      <input id="ideaWeb" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="send"><button type="submit" class="go" id="ideaBtn">Enviar idea</button><span id="ideaMsg" role="status"></span></div>
+    </form>
   </section>
 
   <p class="note" id="note">Simulación inspirada en el conectoma de <i>Drosophila melanogaster</i> (FlyWire, CC-BY 4.0): las regiones y rutas siguen su anatomía, pero el modelo está simplificado para correr en tu navegador. El sitio vigilado es una copia simulada.</p>
@@ -422,7 +493,7 @@ function closeEp(){
 const observador=()=>API.vivo&&!API.clave;
 function aplicarCerebro(c,propio){
   S.T=c.T;S.gain={...c.gain};S.eps=c.eps.slice();S.tHist=c.tHist.length?c.tHist.slice():[c.T];
-  API.mem={rondas:c.rondas,buenas:c.buenas,desde:c.desde,version:c.version};
+  API.mem={rondas:c.rondas,buenas:c.buenas,desde:c.desde,version:c.version,heredadas:c.heredadas||0};
   renderTrain();
   if(!propio&&API.vivo){const m=$('#mem');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
 }
@@ -479,7 +550,7 @@ function log(c,t){
 const PAGES={
   ok:'<h3>Creatividad Informática</h3><p>Tu empresa no puede detenerse. Tus sistemas tampoco.</p><div class="row"><i></i><i></i><i></i></div>',
   slow:'<div class="skel" style="width:70%"></div><div class="skel" style="width:90%"></div><div class="skel" style="width:50%"></div><p>Cargando…</p>',
-  down:'<h3>No se puede acceder a este sitio</h3><p>demo.creatividadinformatica.cl rechazó la conexión.</p><p class="mono">ERR_CONNECTION_REFUSED</p>',
+  down:'<h3>No se puede acceder a este sitio</h3><p>lab.creatividadinformatica.cl no respondió a tiempo.</p><p class="mono">ERR_CONNECTION_REFUSED</p>',
   e500:'<h3>500 · Internal Server Error</h3><p>El servidor encontró un error y no pudo completar la solicitud.</p>',
   cert:'<h3>La conexión no es privada</h3><p>El certificado de este sitio venció hace 2 días.</p><p class="mono">NET::ERR_CERT_DATE_INVALID</p>',
   deface:'<h3>h4ck3d by n0b0dy</h3><p>Esta no es la portada que publicaste.</p>'};
@@ -517,7 +588,10 @@ function renderTrain(){
     const t=$('#memT');t.textContent='';const b=document.createElement('b');
     b.textContent=m.rondas===1?'1 ronda':m.rondas.toLocaleString('es-CL')+' rondas';
     const quien=API.vivo?'La mosca en vivo':'Tu mosca';
-    if(m.rondas)t.append(quien+' recuerda ',b,' '+cuando+'.');else t.append(quien+' aún no tiene recuerdos.');
+    const her=!API.vivo&&m.heredadas?m.heredadas.toLocaleString('es-CL'):'';
+    if(her&&m.rondas)t.append('Tu mosca heredó '+her+' rondas de la mosca en vivo y suma ',b,' tuyas.');
+    else if(her)t.append('Tu mosca parte entrenada: heredó '+her+' rondas de la mosca en vivo.');
+    else if(m.rondas)t.append(quien+' recuerda ',b,' '+cuando+'.');else t.append(quien+' aún no tiene recuerdos.');
     $('#mem').hidden=false;
   }
   $('#stT').textContent=fmt(S.T);$('#driveT').textContent='umbral '+fmt(S.T);
@@ -772,6 +846,21 @@ function readouts(){
   if(S.beh!==lastB){lastB=S.beh;$('#flyWrap').dataset.b=S.beh;$('#beh').textContent=BEH[S.beh][0];$('#behS').textContent=BEH[S.beh][1];$('#status').className='status '+S.beh;$('#statusT').textContent=STAT[S.beh]}
 }
 
+/* ---------- ideas ---------- */
+$('#ideaForm').addEventListener('submit',async e=>{
+  e.preventDefault();const msg=$('#ideaMsg'),btn=$('#ideaBtn'),idea=$('#idea').value.trim();
+  msg.className='';
+  if(idea.length<10){msg.className='bad';msg.textContent='Cuéntanos tu idea con un poco más de detalle.';$('#idea').focus();return}
+  btn.disabled=true;msg.textContent='Enviando…';
+  try{
+    const r=await fetch('../ideas/enviar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idea,nombre:$('#ideaNombre').value,contacto:$('#ideaContacto').value,web:$('#ideaWeb').value,origen:'musca'})});
+    const j=await r.json();
+    if(j.ok){msg.className='ok';msg.textContent='¡Gracias! Tu idea llegó al equipo de Creatividad Informática.';$('#ideaForm').reset()}
+    else{msg.className='bad';msg.textContent=String(j.error||'No pudimos enviarla. Intenta de nuevo.')}
+  }catch(er){msg.className='bad';msg.textContent='No pudimos enviarla desde aquí. Intenta en lab.creatividadinformatica.cl/musca.'}
+  btn.disabled=false;
+});
+
 /* ---------- arranque ---------- */
 for(let i=0;i<48;i++)probe();
 renderTrain();
@@ -796,7 +885,7 @@ async function init(){
     $('#note').textContent='Simulación inspirada en el conectoma de Drosophila melanogaster (FlyWire, CC-BY 4.0), simplificada para correr en tu navegador. Las fallas son reales: el sitio de la derecha responde de verdad con errores, lentitud o una portada cambiada.';
     log('',vivo?'Musca vigila el sitio en vivo.':'Musca vigila tu copia del sitio real.');
     const c=await cargarCerebro();
-    if(c){aplicarCerebro(c,true);if(c.rondas)log('r','Recuerda '+c.rondas+(c.rondas===1?' ronda':' rondas')+': umbral '+fmt(c.T)+'.');if(vivo)sincronizar()}
+    if(c){aplicarCerebro(c,true);if(c.rondas)log('r','Recuerda '+c.rondas+(c.rondas===1?' ronda':' rondas')+': umbral '+fmt(c.T)+'.');else if(!vivo&&c.heredadas)log('r','Tu mosca hereda el entrenamiento de la mosca en vivo: umbral '+fmt(c.T)+'.');if(vivo)sincronizar()}
     $('#olvidar').onclick=async()=>{
       if(!$('#olvidar').dataset.ok){$('#olvidar').dataset.ok=1;$('#olvidar').textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete $('#olvidar').dataset.ok;$('#olvidar').textContent='Empezar de cero'},3000);return}
       try{const r=await fetch('api/cerebro.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:API.sid,accion:'olvidar',clave:API.clave})});const j=await r.json();
@@ -806,7 +895,7 @@ async function init(){
     probeLoop();
   }else{
     src.textContent='Simulación';renderPage();
-    log('','Musca despertó. Vigila demo.creatividadinformatica.cl.');
+    log('','Musca despertó. Vigila el sitio de prueba (simulado).');
   }
 }
 init();
