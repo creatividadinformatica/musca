@@ -32,8 +32,20 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .back:hover{border-color:var(--cy)}
 .kicker{color:var(--cy);font-size:14px;margin:0 0 10px}
 .lead b{color:var(--ink);font-weight:500}
+.stage{position:relative;margin-inline:calc(50% - 50vw);padding:22px max(4vw,16px) 28px;background:radial-gradient(70% 60% at 50% 0%,rgba(59,107,255,.16),transparent 70%),linear-gradient(180deg,#0b1430,#08101f);border-block:1px solid rgba(34,199,240,.28);box-shadow:inset 0 1px 0 rgba(34,199,240,.12)}
+.stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(127,212,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(127,212,255,.045) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.stageIn{position:relative;max-width:calc(1360px - 2*max(4vw,16px));margin:0 auto}
+.guia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.g{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgba(5,8,18,.55);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.g .n{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#05070c;font-weight:600;font-size:16px;box-shadow:0 0 18px -2px var(--c)}
+.g b{display:block;font-weight:500;font-size:16px}
+.g span:not(.n){color:var(--ink2);font-size:14px}
+.paso{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#05070c;font-size:13px;font-weight:600;flex:none}
+.panel h2:has(.paso)::before{display:none}
+.saber{margin-top:34px}
+.saber h2{font-size:15px;font-weight:400;color:var(--ink2);margin:0 0 12px}
 .explica{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.ex{border:1px solid var(--line);border-top:2px solid var(--c);border-radius:14px;padding:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 8%,transparent),transparent 70%),var(--panel)}
+.ex{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.015)}
 .ex h3{margin:0 0 8px;font-size:16px;font-weight:500;color:var(--c)}
 .ex p,.ex ol{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
 .ex ol{padding-left:18px}
@@ -177,7 +189,7 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid rgba(140,170,255,.07)}
 .log time{font-family:"DM Mono",monospace;color:var(--ink2);font-size:13px}
 .log .a{color:var(--red)}.log .r{color:var(--lime)}.log .s{color:#ffb38a}
-.ideas{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;align-items:start}
+.ideas{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;align-items:start}
 .ideas form{display:grid;gap:8px}
 .ideas label{font-size:14px;color:var(--ink2)}
 .ideas textarea,.ideas input{width:100%;font:16px "Sora",sans-serif;font-weight:300;color:var(--ink);background:#060a14;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
@@ -204,6 +216,12 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 @media(max-width:1180px){.explica{grid-template-columns:repeat(2,minmax(0,1fr))}.gA{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brain brain" "sab fly"}.gB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"site train" "log log"}}
 @media(max-width:760px){
+.guia{gap:6px;margin-bottom:12px}
+.g{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px}
+.g .n{width:28px;height:28px;font-size:14px}
+.g b{font-size:13px;line-height:1.25}
+.g span:not(.n){display:none}
+.stage{padding-top:16px}
 .explica{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;gap:10px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
 .explica::-webkit-scrollbar{display:none}
 .ex{flex:0 0 82%;scroll-snap-align:start}
@@ -271,17 +289,16 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
       <div class="stat"><b id="stDet">—</b><span>Última detección</span></div>
     </div>
   </header>
-
-  <section class="explica" aria-label="Qué hace distinta a Musca">
-    <div class="ex" style="--c:#b06cff"><h3>¿En qué se diferencia de otra IA?</h3><p>Un modelo como los de chat aprende una sola vez, con millones de ejemplos y enormes servidores, y después queda fijo. Musca aprende <b>mientras trabaja</b>, con unas pocas decenas de premios, dentro de tu navegador. Y su cerebro no lo diseñó un ingeniero: copia el <b>cableado real</b> de una mosca.</p></div>
-    <div class="ex" style="--c:#ff4d6a"><h3>¿No se podría programar igual?</h3><p>Claro: cualquier programador escribe «avisa después de 3 fallas». La diferencia es que <b>en Musca nadie escribe esa regla</b>. La conducta sale de cómo se conectan sus neuronas y se ajusta con premios: si tu negocio tolera más o menos, aprende otro criterio <b>sin cambiar una línea de código</b>.</p></div>
-    <div class="ex" style="--c:#c6ff4d"><h3>Cómo se entrena</h3><ol><li>Rompe el sitio con un sabotaje.</li><li>Cuando dé la alarma, dile si fue una <b>caída real</b> (le das azúcar) o una <b>falsa alarma</b>.</li><li>Mezcla caídas y tropiezos: aprende a ignorar lo pasajero sin perder lo grave.</li></ol></div>
-    <div class="ex" style="--c:#22c7f0"><h3>Para qué sirve</h3><p>En este ejemplo vigila un sitio web, pero la idea sirve para <b>cualquier sistema que entregue señales</b>: las ventas de una tienda, la temperatura de una cámara de frío, el consumo eléctrico o los sensores de una obra. Aprende qué es normal para tu empresa y avisa solo cuando importa, con la alarma clásica de respaldo.</p></div>
-  </section>
-
+  <div class="stage">
+  <div class="stageIn">
+  <div class="guia" aria-label="Cómo empezar">
+    <div class="g" style="--c:#ff4d6a"><span class="n">1</span><div><b>Elige un sabotaje</b><span>Rompe el sitio de prueba desde el panel Sabotaje.</span></div></div>
+    <div class="g" style="--c:#9b7bff"><span class="n">2</span><div><b>Mira su cerebro</b><span>Las regiones se encienden según lo que siente.</span></div></div>
+    <div class="g" style="--c:#c6ff4d"><span class="n">3</span><div><b>Respóndele</b><span>Cuando dé la alarma, dile si fue real. Así aprende.</span></div></div>
+  </div>
   <section class="gA">
     <div class="panel sab">
-      <h2>Sabotaje</h2>
+      <h2><span class="paso">1</span>Sabotaje</h2>
       <p class="hint" id="sabHint">Rompe el sitio sin miedo: es una copia de prueba solo para ti y se repara con un clic.</p>
       <div class="clave" id="claveBox" hidden><label for="clave">Clave del modo en vivo</label><input type="password" id="clave" placeholder="Escribe la clave" autocomplete="off"></div>
       <div class="btns" id="real">
@@ -301,7 +318,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 
     <div class="panel brainP">
       <div class="stageHead">
-        <div><h2>Su cerebro, en vivo</h2><p class="hint" style="margin:0">Su cabeza, transparente. Cada fibra es una neurona y los destellos son señales viajando.</p></div>
+        <div><h2><span class="paso">2</span>Su cerebro, en vivo</h2><p class="hint" style="margin:0">Su cabeza, transparente. Cada fibra es una neurona y los destellos son señales viajando.</p></div>
       </div>
       <div class="fig" id="brainFig"><canvas id="brain" aria-label="Actividad del cerebro de la mosca"></canvas></div>
       <div class="senses">
@@ -337,7 +354,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
     </div>
 
     <div class="panel train">
-      <h2>Entrenamiento</h2>
+      <h2><span class="paso">3</span>Entrenamiento</h2>
       <p class="hint">Cada alarma te pregunta si fue real. El azúcar refuerza; la falta de premio la vuelve más paciente.</p>
       <p class="mem" id="mem" hidden><span id="memT"></span><button type="button" id="olvidar">Empezar de cero</button></p>
       <div class="chips" id="chips"></div>
@@ -351,6 +368,19 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
       <p class="hint">Lo que Musca sintió y decidió.</p>
       <ol class="log" id="log"></ol>
     </div>
+  </section>
+
+  </div>
+  </div>
+
+  <section class="saber" aria-label="Para saber más">
+    <h2>Para saber más</h2>
+  <div class="explica">
+    <div class="ex" style="--c:#b06cff"><h3>¿En qué se diferencia de otra IA?</h3><p>Un modelo como los de chat aprende una sola vez, con millones de ejemplos y enormes servidores, y después queda fijo. Musca aprende <b>mientras trabaja</b>, con unas pocas decenas de premios, dentro de tu navegador. Y su cerebro no lo diseñó un ingeniero: copia el <b>cableado real</b> de una mosca.</p></div>
+    <div class="ex" style="--c:#ff4d6a"><h3>¿No se podría programar igual?</h3><p>Claro: cualquier programador escribe «avisa después de 3 fallas». La diferencia es que <b>en Musca nadie escribe esa regla</b>. La conducta sale de cómo se conectan sus neuronas y se ajusta con premios: si tu negocio tolera más o menos, aprende otro criterio <b>sin cambiar una línea de código</b>.</p></div>
+    <div class="ex" style="--c:#c6ff4d"><h3>Cómo se entrena</h3><ol><li>Rompe el sitio con un sabotaje.</li><li>Cuando dé la alarma, dile si fue una <b>caída real</b> (le das azúcar) o una <b>falsa alarma</b>.</li><li>Mezcla caídas y tropiezos: aprende a ignorar lo pasajero sin perder lo grave.</li></ol></div>
+    <div class="ex" style="--c:#22c7f0"><h3>Para qué sirve</h3><p>En este ejemplo vigila un sitio web, pero la idea sirve para <b>cualquier sistema que entregue señales</b>: las ventas de una tienda, la temperatura de una cámara de frío, el consumo eléctrico o los sensores de una obra. Aprende qué es normal para tu empresa y avisa solo cuando importa, con la alarma clásica de respaldo.</p></div>
+  </div>
   </section>
 
   <section class="panel ideas" id="ideas">
