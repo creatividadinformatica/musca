@@ -17,6 +17,7 @@
    LAYOUT laptop: sabotaje | cerebro | mosca, debajo sitio, entrenamiento y registro; teléfono: cerebro, mosca, sabotaje */
 :root{color-scheme:dark;--bg:#04060c;--panel:#0a0f1c;--panel2:#0d1426;--line:rgba(140,170,255,.15);--ink:#e8eefc;--ink2:#9aa8c8;--blue:#3b6bff;--cy:#22c7f0;--lime:#c6ff4d;--red:#ff3d5a;--vio:#8b7bff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{background:var(--bg)}
 body{color:var(--ink);font:16px/1.5 "Sora",system-ui,sans-serif;font-weight:300;overflow-x:clip;margin:0}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 40% at 50% 0%,rgba(59,107,255,.14),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);z-index:0}
@@ -122,6 +123,12 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .tfig svg{position:absolute;inset:0;width:100%;height:100%}
 .tfig text{font:13px "DM Mono",monospace;fill:var(--ink2)}
 .gains{display:grid;gap:7px}
+.mem{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:-4px 0 14px;padding:9px 12px;border-radius:10px;background:rgba(139,123,255,.1);font-size:14px}
+.mem b{font-weight:500}
+.mem button{font:inherit;font-size:13px;color:var(--ink2);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mem button:hover{color:var(--ink)}
+.mem.flash{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:rgba(198,255,77,.3)}}
 .gain{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
 .gain .meter{height:6px}.gain .meter i{background:var(--vio)}
 .gain b{font-family:"DM Mono",monospace;font-weight:400;color:var(--ink);text-align:right}
@@ -257,6 +264,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
     <div class="panel train">
       <h2>Entrenamiento</h2>
       <p class="hint">Cada alarma te pregunta si fue real. El azúcar refuerza; la falta de premio la vuelve más paciente.</p>
+      <p class="mem" id="mem" hidden><span id="memT"></span><button type="button" id="olvidar">Empezar de cero</button></p>
       <div class="chips" id="chips"></div>
       <div class="tfig" id="tfig"><svg id="tsvg"></svg></div>
       <div class="gains" id="gains"></div>
@@ -349,7 +357,7 @@ function tick(dt){
   if(S.ep&&!S.ep.alarmAt&&S.drive>=S.T)alarm(an);
   if(S.mode==='ok'&&S.ep){
     if(!S.calmSince)S.calmSince=S.sim;
-    if(S.sim-S.calmSince>2.5&&(S.ep.label||!S.ep.alarmAt))closeEp();
+    if(S.sim-S.calmSince>2.5&&(S.ep.label||!S.ep.alarmAt||observador()))closeEp();
   }else S.calmSince=0;
   S.reward=Math.max(0,S.reward-dt*.5);
   if(S.behUntil>S.sim)S.beh='comiendo';
@@ -362,6 +370,7 @@ function alarm(an){
   $('#toastH').textContent='Musca da la alarma';
   $('#toastP').textContent='Siente que '+NAME[ep.type]+'. La detectó en '+fmt(det,1)+' s. ¿Fue una caída real?';
   $('#yes').disabled=$('#no').disabled=S.auto;
+  const obs=observador();$('#toast .tb').hidden=obs;if(obs)$('#toastP').textContent=$('#toastP').textContent.replace('¿Fue una caída real?','Quien la entrena decide si fue real.');
   $('#toast').classList.add('show');
   if(S.auto)waitSim(.8).then(()=>label(ep.truth));
 }
@@ -390,6 +399,35 @@ function closeEp(){
   if(out==='ignorado')log('r','Ignoró el tropiezo. Bien hecho.');
   if(out==='perdida')log('a','No alcanzó a detectar la caída.');
   S.eps.push(out);S.tHist.push(S.T);renderTrain();
+  if(API.mem&&!observador())guardarRonda(out,ep);
+}
+/* ---------- memoria en el servidor ---------- */
+const observador=()=>API.vivo&&!API.clave;
+function aplicarCerebro(c,propio){
+  S.T=c.T;S.gain={...c.gain};S.eps=c.eps.slice();S.tHist=c.tHist.length?c.tHist.slice():[c.T];
+  API.mem={rondas:c.rondas,buenas:c.buenas,desde:c.desde,version:c.version};
+  renderTrain();
+  if(!propio&&API.vivo){const m=$('#mem');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}
+}
+function guardarRonda(out,ep){
+  fetch('api/cerebro.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:API.sid,accion:'ronda',resultado:out,etiqueta:ep.label,sentidos:ep.senses,det:ep.alarmAt?ep.alarmAt-ep.start:0,clave:API.clave})})
+   .then(r=>r.json()).then(j=>{if(j.ok)aplicarCerebro(j.cerebro,true);else log('a',String(j.error||'No se pudo guardar lo aprendido.'))})
+   .catch(()=>log('a','No se pudo guardar lo aprendido.'));
+}
+async function cargarCerebro(){
+  try{const r=await fetch('api/cerebro.php?s='+API.sid+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.ok)return j.cerebro}catch(e){}
+  return null;
+}
+async function sincronizar(){
+  for(;;){
+    await new Promise(r=>setTimeout(r,4000));
+    if(S.ep)continue;
+    const c=await cargarCerebro();
+    if(c&&API.mem&&c.version!==API.mem.version){
+      const nuevas=c.rondas-API.mem.rondas;aplicarCerebro(c,false);
+      if(nuevas>0)log('r','Alguien más entrenó a Musca: '+nuevas+(nuevas===1?' ronda nueva.':' rondas nuevas.'));
+    }
+  }
 }
 
 /* ---------- botones ---------- */
@@ -454,8 +492,17 @@ function renderSpark(){
 function renderTrain(){
   const ch=$('#chips');const n=S.eps.length;
   ch.innerHTML=S.eps.slice(-16).map(o=>{const ok=o==='acierto'||o==='ignorado';return '<span class="chip '+(ok?'ok':'no')+'" title="'+o+'">'+(ok?'✓':'×')+'</span>'}).join('')+(n?'':'<span class="chip empty"></span><span class="hint" style="margin:0;align-self:center">Aún no hay rondas.</span>');
-  const good=S.eps.filter(o=>o==='acierto'||o==='ignorado').length;
-  $('#stAcc').textContent=n?Math.round(good/n*100)+'%':'—';
+  const ult=S.eps.slice(-20),good=ult.filter(o=>o==='acierto'||o==='ignorado').length;
+  $('#stAcc').textContent=ult.length?Math.round(good/ult.length*100)+'%':'—';
+  if(API.mem){
+    const m=API.mem,d=new Date(m.desde*1000),hoy=new Date();
+    const cuando=d.toDateString()===hoy.toDateString()?'hoy':'desde el '+d.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
+    const t=$('#memT');t.textContent='';const b=document.createElement('b');
+    b.textContent=m.rondas===1?'1 ronda':m.rondas.toLocaleString('es-CL')+' rondas';
+    const quien=API.vivo?'La mosca en vivo':'Tu mosca';
+    if(m.rondas)t.append(quien+' recuerda ',b,' '+cuando+'.');else t.append(quien+' aún no tiene recuerdos.');
+    $('#mem').hidden=false;
+  }
   $('#stT').textContent=fmt(S.T);$('#driveT').textContent='umbral '+fmt(S.T);
   $('#stDet').textContent=S.lastDet==null?'—':fmt(S.lastDet,1)+' s';
   $('#gains').innerHTML=Object.keys(S.gain).map(k=>'<div class="gain"><span>'+SENSE[k]+'</span><div class="meter"><i style="width:'+S.gain[k]/2*100+'%"></i></div><b>'+fmt(S.gain[k])+'</b></div>').join('');
@@ -609,6 +656,14 @@ async function init(){
     document.querySelector('.site .hint').textContent=vivo?'El sitio compartido: todos ven lo mismo.':'Tu copia del sitio real. Musca la prueba cada segundo.';
     $('#note').textContent='Simulación inspirada en el conectoma de Drosophila melanogaster (FlyWire, CC-BY 4.0), simplificada para correr en tu navegador. Las fallas son reales: el sitio de la derecha responde de verdad con errores, lentitud o una portada cambiada.';
     log('',vivo?'Musca vigila el sitio en vivo.':'Musca vigila tu copia del sitio real.');
+    const c=await cargarCerebro();
+    if(c){aplicarCerebro(c,true);if(c.rondas)log('r','Recuerda '+c.rondas+(c.rondas===1?' ronda':' rondas')+': umbral '+fmt(c.T)+'.');if(vivo)sincronizar()}
+    $('#olvidar').onclick=async()=>{
+      if(!$('#olvidar').dataset.ok){$('#olvidar').dataset.ok=1;$('#olvidar').textContent='¿Seguro? Toca otra vez';setTimeout(()=>{delete $('#olvidar').dataset.ok;$('#olvidar').textContent='Empezar de cero'},3000);return}
+      try{const r=await fetch('api/cerebro.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({s:API.sid,accion:'olvidar',clave:API.clave})});const j=await r.json();
+        if(j.ok){aplicarCerebro(j.cerebro,true);log('','Musca olvidó todo y empieza de cero.')}else log('a',String(j.error))}catch(e){log('a','Sin conexión con el servidor.')}
+      delete $('#olvidar').dataset.ok;$('#olvidar').textContent='Empezar de cero';
+    };
     probeLoop();
   }else{
     src.textContent='Simulación';renderPage();

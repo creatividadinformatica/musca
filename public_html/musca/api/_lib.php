@@ -29,7 +29,7 @@ function musca_cfg(): array
     if (is_file($privado . '/config.php')) {
         $cfg = array_merge($cfg, (array) require $privado . '/config.php');
     }
-    foreach (['', '/estados', '/limites'] as $d) {
+    foreach (['', '/estados', '/limites', '/cerebros'] as $d) {
         if (!is_dir($cfg['datos'] . $d)) {
             @mkdir($cfg['datos'] . $d, 0750, true);
         }
@@ -69,8 +69,8 @@ function musca_escribir(string $sid, array $e): void
     file_put_contents(musca_ruta($sid), json_encode($e), LOCK_EX);
     // Limpieza ocasional de copias abandonadas (más de 2 horas).
     if (mt_rand(1, 50) === 1) {
-        foreach (glob(musca_cfg()['datos'] . '/{estados,limites}/*.json', GLOB_BRACE) ?: [] as $f) {
-            if (basename($f) !== 'vivo.json' && filemtime($f) < time() - 7200) {
+        foreach (glob(musca_cfg()['datos'] . '/{estados,limites,cerebros}/*.{json,lock}', GLOB_BRACE) ?: [] as $f) {
+            if (!str_starts_with(basename($f), 'vivo.') && filemtime($f) < time() - 7200) {
                 @unlink($f);
             }
         }
