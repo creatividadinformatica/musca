@@ -194,6 +194,8 @@ h1{font-weight:500;font-size:clamp(40px,5vw,60px);line-height:1.02;letter-spacin
 .toast{visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast h4{margin:0 0 2px;font-weight:500;font-size:17px;color:#ffd4db}
+.toast .pista{margin:-6px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(198,255,77,.08);border:1px solid rgba(198,255,77,.25);color:#e4ffb0;font-size:14px}
+.toast .pista b{color:var(--lime);font-weight:500}
 .toast p{margin:0 0 12px;color:var(--ink2);font-size:14px}
 .tb{display:flex;flex-wrap:wrap;gap:8px}
 .tb button{flex:1 1 180px;border-radius:10px;padding:10px 12px;font:500 15px "Sora",sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
@@ -280,7 +282,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
   <section class="gA">
     <div class="panel sab">
       <h2>Sabotaje</h2>
-      <p class="hint" id="sabHint">Rompe el sitio de prueba. Solo afecta a tu copia.</p>
+      <p class="hint" id="sabHint">Rompe el sitio sin miedo: es una copia de prueba solo para ti y se repara con un clic.</p>
       <div class="clave" id="claveBox" hidden><label for="clave">Clave del modo en vivo</label><input type="password" id="clave" placeholder="Escribe la clave" autocomplete="off"></div>
       <div class="btns" id="real">
         <button class="btn" data-m="down"><b>Botar el sitio</b><span>El servidor deja de responder</span></button>
@@ -372,6 +374,7 @@ button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 <div class="toast" id="toast" role="alertdialog" aria-live="assertive">
   <h4 id="toastH">Musca da la alarma</h4>
   <p id="toastP"></p>
+  <p class="pista" id="toastPista" hidden></p>
   <div class="tb"><button class="yes" id="yes">Caída real · darle azúcar</button><button id="no">Falsa alarma</button></div>
 </div>
 
@@ -389,6 +392,7 @@ const S={lastTruth:true,mode:'ok',truth:false,until:0,sim:0,speed:1,lat:140,hist
 function senses(){const m=S.mode;return{gus:m==='down'||m==='e500'?1:0,tmp:m==='slow'?1:0,vis:m==='cert'?1:0,olf:m==='deface'?1:0,dark:m==='down'?1:0}}
 const API={on:false,sid:'',vivo:false,clave:'',status:200};
 function setMode(m,truth,dur){
+  if(m!=='ok'){const el=truth?document.querySelector('#real [data-m='+m+'] b'):document.querySelector('#blips [data-t='+m+'] b');S.btnName=el?el.textContent:null}
   if(API.vivo&&!API.clave){const b=$('#claveBox');b.classList.add('need');$('#clave').focus();log('a','Escribe la clave del modo en vivo para sabotear.');return}
   if(m!=='ok')S.lastTruth=!!truth;
   if(API.on){remote(m,truth,dur);return}
@@ -457,6 +461,10 @@ function alarm(an){
   log('a','Alarma: '+NAME[ep.type]+' ('+ep.senses.map(k=>SENSE[k].toLowerCase()).join(', ')+'). Detectada en '+fmt(det,1)+' s.');
   $('#toastH').textContent='Musca da la alarma';
   $('#toastP').textContent='Siente que '+NAME[ep.type]+'. La detectó en '+fmt(det,1)+' s. ¿Fue una caída real?';
+  const pista=$('#toastPista');pista.textContent='';pista.hidden=!S.btnName;
+  if(S.btnName){const n=document.createElement('b');n.textContent='«'+S.btnName+'»';
+    if(ep.truth)pista.append('Pista: lo provocaste con ',n,', una caída real. Dale azúcar.');
+    else pista.append('Pista: lo provocaste con ',n,', que se arregla solo. Es una falsa alarma.')}
   $('#yes').disabled=$('#no').disabled=S.auto;
   const obs=observador();$('#toast .tb').hidden=obs;if(obs)$('#toastP').textContent=$('#toastP').textContent.replace('¿Fue una caída real?','Quien la entrena decide si fue real.');
   $('#toast').classList.add('show');
@@ -480,7 +488,7 @@ function label(real){
   renderTrain();
 }
 function closeEp(){
-  const ep=S.ep;S.ep=null;S.calmSince=0;S.lastTruth=true;S.alarm=false;$('#toast').classList.remove('show');
+  const ep=S.ep;S.ep=null;S.calmSince=0;S.lastTruth=true;S.btnName=null;S.alarm=false;$('#toast').classList.remove('show');
   const dur=S.sim-ep.start;
   if(!ep.alarmAt&&ep.truth&&dur<1.5){renderTrain();return}
   const out=ep.alarmAt?(ep.truth?'acierto':'falsa'):(ep.truth?'perdida':'ignorado');
